@@ -1,0 +1,66 @@
+---
+title: Upgrading & Uninstalling
+description: Upgrade trk/processwire-php-mailer cleanly or uninstall it and revert ProcessWire to its default WireMail transport.
+---
+
+import { Steps, Aside, Tabs, TabItem } from '@astrojs/starlight/components';
+import NextSteps from '../../../components/NextSteps.astro';
+
+`WireMailPHPMailer` creates zero database tables, zero custom templates or fields, and zero RBAC permissions. All settings live in standard ProcessWire module configuration.
+
+## Upgrading WireMailPHPMailer
+
+Always take a database backup (`php vendor/bin/wire db:backup`) before upgrading in production.
+
+<Tabs>
+  <TabItem label="Composer (Recommended)">
+    <Steps>
+    1. Update the package and refresh modules so ProcessWire runs `___upgrade()` automatically:
+
+       ```bash
+       composer update trk/processwire-php-mailer
+       php vendor/bin/wire module:refresh
+       ```
+    </Steps>
+  </TabItem>
+  <TabItem label="ProcessWire Admin">
+    <Steps>
+    1. Open **Setup -> Upgrades** (with `ProcessWireUpgrade`) or navigate to **Modules -> New** and use **Add Module from Directory** (`WireMailPHPMailer`), **Add Module from URL**, or **Add Module from Upload** (ZIP archive) to replace the module files (ensure `phpmailer/phpmailer` in `vendor/autoload.php` meets the new version requirement).
+    2. Click **Modules -> Refresh** so ProcessWire detects the new version and executes `___upgrade()` automatically.
+    </Steps>
+  </TabItem>
+  <TabItem label="Manual Upload (site/modules/)">
+    <Steps>
+    1. Replace `site/modules/WireMailPHPMailer/` with the new release directory (ensure `phpmailer/phpmailer` in `vendor/autoload.php` meets the new version requirement).
+    2. Open **Modules -> Refresh** in the ProcessWire Admin (or run `php vendor/bin/wire module:refresh`) so `___upgrade()` executes cleanly.
+    </Steps>
+  </TabItem>
+</Tabs>
+## Uninstalling WireMailPHPMailer
+
+<Steps>
+1. **Replace any direct `WireMailPHPMailer` class references** with generic `$this->wire()->mail->new()` calls if you still send email via another transport.
+
+2. **Uninstall the module** from **Modules -> Site -> WireMailPHPMailer -> Uninstall** or via CLI:
+
+   ```bash
+   php vendor/bin/wire module:uninstall WireMailPHPMailer
+   ```
+
+3. **Remove the Composer package (optional):**
+
+   ```bash
+   composer remove trk/processwire-php-mailer
+   ```
+</Steps>
+
+<Aside type="note" title="Secrets Removed With Module Config">
+  Uninstalling `WireMailPHPMailer` deletes its module configuration row from ProcessWire's `modules` table, removing all stored SMTP passwords, OAuth2 refresh tokens, and DKIM keys cleanly.
+</Aside>
+
+<NextSteps
+  items={[
+    { title: 'Introduction', href: '/wire-mail-phpmailer/', description: 'Return to the WireMailPHPMailer overview.' },
+    { title: 'PHP API, Hooks & Troubleshooting', href: '/wire-mail-phpmailer/api-hooks-and-troubleshooting/', description: 'Inspect all methods and common SMTP troubleshooting steps.' },
+  ]}
+/>

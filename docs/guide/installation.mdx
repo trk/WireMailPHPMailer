@@ -1,0 +1,65 @@
+---
+title: Installation & Requirements
+description: Install trk/processwire-php-mailer via Composer, configure SMTP/DSN/OAuth2/DKIM settings, and verify delivery from TabTest.
+---
+
+import { Steps, Aside, Tabs, TabItem } from '@astrojs/starlight/components';
+import NextSteps from '../../../components/NextSteps.astro';
+
+## System Requirements
+
+- **PHP:** `8.4` or higher (`ext-openssl` recommended for TLS/SMTPS and DKIM signing)
+- **ProcessWire:** `3.0.210` or higher
+- **First-Party Module Dependencies:** None (standalone `WireMail` module)
+- **Optional XOAUTH2 Packages:** Install the matching OAuth2 client package only if you enable `OAuthProvider` (`Google`, `Microsoft`, `Azure`, or `Yahoo`)
+
+## Installing the Module
+
+<Tabs>
+  <TabItem label="Composer (Recommended)">
+    <Steps>
+    1. Require the package and PHPMailer v7 dependency:
+
+       ```bash
+       composer require trk/processwire-php-mailer
+       ```
+
+    2. Refresh and install `WireMailPHPMailer`:
+
+       ```bash
+       php vendor/bin/wire module:refresh
+       php vendor/bin/wire module:install WireMailPHPMailer
+       ```
+    </Steps>
+  </TabItem>
+  <TabItem label="ProcessWire Admin (Modules -> New)">
+    <Steps>
+    1. Ensure `phpmailer/phpmailer` (`^7.2`) is available via your project's Composer `vendor/autoload.php`.
+    2. Log in as a superuser and navigate to **Modules -> New**.
+    3. Use **Add Module from Directory** (enter `WireMailPHPMailer`), **Add Module from URL**, or **Add Module from Upload** (ZIP archive).
+    4. Click **Modules -> Refresh**, locate `WireMailPHPMailer` under the **Site** tab, and click **Install**.
+    </Steps>
+  </TabItem>
+  <TabItem label="Manual Upload (site/modules/)">
+    <Steps>
+    1. Ensure `phpmailer/phpmailer` (`^7.2`) is installed in `vendor/autoload.php`.
+    2. Download and extract the release archive into `site/modules/WireMailPHPMailer/`.
+    3. Open **Modules -> Refresh** in the ProcessWire admin (or run `php vendor/bin/wire module:refresh`).
+    4. Click **Install** next to `WireMailPHPMailer` under **Modules -> Site**.
+    </Steps>
+  </TabItem>
+</Tabs>
+
+After installation, open **Modules -> Configure -> WireMailPHPMailer**, configure `TabGeneral` (default From address/name) and `TabTransport` (an `smtp://` / `smtps://` DSN or explicit SMTP host, port, encryption, username, and password), and send a test message from **TabTest** to verify delivery.
+
+<Aside type="note" title="Multiple WireMail Modules">
+  If you have more than one `WireMail*` module installed, select `WireMailPHPMailer` as the default transport in ProcessWire's `$config->wireMail` settings or instantiate it directly with `$modules->get('WireMailPHPMailer')`.
+</Aside>
+
+
+<NextSteps
+  items={[
+    { title: '5-Minute Quickstart', href: '/wire-mail-phpmailer/quickstart/', description: 'Send a transactional charter confirmation email with CC, BCC, and PDF attachment.' },
+    { title: 'SMTP, DSN, XOAUTH2 & DKIM', href: '/wire-mail-phpmailer/smtp-dsn-oauth2-and-dkim/', description: 'Configure DSN strings, OAuth2 providers, and DKIM signing.' },
+  ]}
+/>

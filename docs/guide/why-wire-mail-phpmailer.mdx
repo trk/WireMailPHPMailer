@@ -1,0 +1,31 @@
+---
+title: Why WireMailPHPMailer?
+description: Compare WireMailPHPMailer against PHP's built-in mail() function and manual PHPMailer scripts in ProcessWire 3.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import NextSteps from '../../../components/NextSteps.astro';
+
+ProcessWire's default `WireMail` falls back to PHP's native `mail()` function, which lacks authenticated SMTP, XOAUTH2, DKIM signing, and reliable deliverability on cloud hosts. Meanwhile, instantiating `PHPMailer` manually in templates breaks ProcessWire's `$wire->mail->new()` ecosystem used by core password resets, `Account`, `Forms`, `Campaign`, and `Charter`.
+
+## WireMailPHPMailer vs. Native PHP `mail()` & Raw Scripts
+
+| Capability | Default `WireMail` (`mail()`) | Raw `PHPMailer` in Templates | `WireMailPHPMailer` |
+| --- | --- | --- | --- |
+| Ecosystem compatibility | Native `$wire->mail->new()` | Bypassed by core & modules | Drop-in `WireMail` transport for core & all first-party modules |
+| SMTP / DSN / XOAUTH2 | Not supported | Manual boilerplate per script | Built-in `smtp://`/`smtps://` DSN, STARTTLS/SMTPS, and `OAuthProvider` (`Google`, `Microsoft`, `Azure`, `Yahoo`) |
+| DKIM signing | Not supported | Manual key loading | Native `TabDKIM` config with write-only masked private keys and passphrases |
+| Secret & log safety | N/A | Easy to leak SMTP credentials in logs | Write-only masked inputs, `_clear_secrets`, and `redactDsnCredentials()` |
+| Attachment security | Basic | Raw filesystem paths | Rejects stream wrappers, null bytes, `..`, symlinks, and `site/config*.php` |
+| Demo mode & testing | Sends live mail | Hard to intercept | Respects `$config->demo` and supports `setMailer()` test doubles |
+
+<Aside type="note" title="Works Automatically With Every Module">
+  Once installed, `WireMailPHPMailer` automatically powers `$this->wire()->mail->new()` across ProcessWire core, `Account`, `Forms`, `Campaign`, `Charter`, and your own templates.
+</Aside>
+
+<NextSteps
+  items={[
+    { title: 'Core Concepts', href: '/wire-mail-phpmailer/core-concepts/', description: 'See how WireMailPHPMailer initializes PHPMailer v7 and resets state safely.' },
+    { title: 'Installation & Requirements', href: '/wire-mail-phpmailer/installation/', description: 'Install trk/processwire-php-mailer and explore all 6 configuration tabs.' },
+  ]}
+/>

@@ -1,0 +1,38 @@
+{
+  "slug": "wire-mail-phpmailer",
+  "title": "WireMailPHPMailer",
+  "version": "1.5.3",
+  "icon": "email",
+  "qualityGate": "v2",
+  "sidebar": [
+    {
+      "label": "Overview",
+      "items": [
+        { "label": "Introduction", "slug": "wire-mail-phpmailer" },
+        { "label": "Why WireMailPHPMailer?", "slug": "wire-mail-phpmailer/why-wire-mail-phpmailer" },
+        { "label": "Core Concepts", "slug": "wire-mail-phpmailer/core-concepts" }
+      ]
+    },
+    {
+      "label": "Get Started",
+      "items": [
+        { "label": "Installation & Requirements", "slug": "wire-mail-phpmailer/installation" },
+        { "label": "5-Minute Quickstart", "slug": "wire-mail-phpmailer/quickstart" },
+        { "label": "Security, Secrets & Attachments", "slug": "wire-mail-phpmailer/security-and-attachments" },
+        { "label": "Upgrading & Uninstalling", "slug": "wire-mail-phpmailer/uninstalling" }
+      ]
+    },
+    {
+      "label": "Using WireMailPHPMailer",
+      "items": [
+        { "label": "SMTP, DSN, XOAUTH2 & DKIM", "slug": "wire-mail-phpmailer/smtp-dsn-oauth2-and-dkim" }
+      ]
+    },
+    {
+      "label": "Developers & Operations",
+      "items": [
+        { "label": "PHP API, Hooks & Troubleshooting", "slug": "wire-mail-phpmailer/api-hooks-and-troubleshooting" }
+      ]
+    }
+  ]
+}

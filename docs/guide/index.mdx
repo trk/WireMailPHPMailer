@@ -1,0 +1,47 @@
+---
+title: WireMailPHPMailer for ProcessWire
+description: Drop-in PHPMailer v7 WireMail transport for ProcessWire 3 supporting SMTP, DSN URLs, Sendmail, XOAUTH2 (Google, Microsoft, Azure, Yahoo), DKIM signing, write-only secrets, and safe attachments.
+---
+
+import { Card, CardGrid, Aside } from '@astrojs/starlight/components';
+import NextSteps from '../../../components/NextSteps.astro';
+
+**WireMailPHPMailer** (`trk/processwire-php-mailer`) extends ProcessWire's native `WireMail` with **PHPMailer v7**, giving every module and template reliable SMTP, DSN, Sendmail, XOAUTH2, and DKIM-signed transactional email delivery without changing a single `$mail->new()` call.
+
+## What You Can Build With WireMailPHPMailer
+
+<CardGrid>
+  <Card title="SMTP, DSN & Sendmail Transports" icon="email">
+    Configure authenticated STARTTLS/SMTPS relays, compact `smtp://` / `smtps://` DSN strings, Sendmail, or PHP `mail()` through a 6-tab ProcessWire config screen.
+  </Card>
+  <Card title="XOAUTH2 Provider Enum" icon="padlock">
+    Authenticate cleanly with `OAuthProvider::Google`, `OAuthProvider::Microsoft`, `OAuthProvider::Azure`, and `OAuthProvider::Yahoo` without storing static SMTP passwords.
+  </Card>
+  <Card title="DKIM Signing & CC/BCC/Attachments" icon="approve-check">
+    Sign outbound messages with DKIM keys, add `cc()` and `bcc()` recipients, and attach local files guarded against symlinks, stream wrappers, `..` traversal, and `site/config*.php`.
+  </Card>
+  <Card title="Write-Only Secrets & Test Doubles" icon="setting">
+    Passwords, refresh tokens, DSNs, and DKIM private keys are masked before render, redacted in logs via `redactDsnCredentials()`, and swappable with `setMailer()` in tests.
+  </Card>
+</CardGrid>
+
+## Requirements at a Glance
+
+| Requirement | Minimum Version | Notes |
+| --- | --- | --- |
+| PHP | `8.4+` | Requires `ext-openssl` for TLS/SMTPS and DKIM signing. |
+| ProcessWire | `3.0.210+` | Standalone `WireMail` extension (`singular => false`, `autoload => false`) with zero first-party module dependencies. |
+| Upstream Engine | PHPMailer `v7` | Installed automatically via Composer (`phpmailer/phpmailer`). |
+| Admin UI | Module Config (`WireMailPHPMailerConfig`) | 6-tab configuration at **Modules -> Configure -> WireMailPHPMailer** including live Test Email tab. |
+
+<Aside type="tip" title="Real-World Example Pack Included">
+  Every booking confirmation, CC/BCC attachment, and OAuth2 check in this guide follows the **Aegean Voyages** (`aegeanvoyages.example`) transactional mail examples in `site/modules/WireMailPHPMailer/examples/real-world/`.
+</Aside>
+
+<NextSteps
+  items={[
+    { title: 'Why WireMailPHPMailer?', href: '/wire-mail-phpmailer/why-wire-mail-phpmailer/', description: 'Compare WireMailPHPMailer against PHP mail() and ad-hoc SMTP libraries.' },
+    { title: 'Core Concepts', href: '/wire-mail-phpmailer/core-concepts/', description: 'Trace how $wire->mail->new() resolves WireMailPHPMailer and PHPMailer v7.' },
+    { title: '5-Minute Quickstart', href: '/wire-mail-phpmailer/quickstart/', description: 'Configure an SMTP/DSN relay and send a booking confirmation with PDF attachment.' },
+  ]}
+/>

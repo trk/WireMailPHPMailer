@@ -1,0 +1,54 @@
+---
+title: Core Concepts
+description: Understand WireMailPHPMailer's non-singular lifecycle, PHPMailer v7 configuration, state reset in finally, OAuthProvider enum, and write-only secret persistence.
+---
+
+import { Aside } from '@astrojs/starlight/components';
+import NextSteps from '../../../components/NextSteps.astro';
+
+`WireMailPHPMailer` is a non-singular (`singular => false`), lazy-loaded (`autoload => false`) `WireMail` module so each `$wire->mail->new()` call receives a clean message instance.
+
+## Delivery Pipeline
+
+```mermaid
+flowchart TD
+    A["Caller invokes $wire->mail->new()"] --> B["WireMailPHPMailer::init()"]
+    B --> C["Set to(), cc(), bcc(), subject(), body(), bodyHTML(), attachment()"]
+    C --> D["WireMailPHPMailer::___send()"]
+    D --> E{"$config->demo active?"}
+    E -- Yes --> F["Abort safely and return 0"]
+    E -- No --> G["getInstance() builds PHPMailer v7 (SMTP / DSN / XOAUTH2 / DKIM)"]
+    G --> H["Deliver message & reset state in finally block"]
+    H --> I["Return sent recipient count (int)"]
+```
+
+## 1. Fresh State & Guaranteed `finally` Reset
+
+`___send()` returns the integer count of recipients delivered (`0` on error or when `$config->demo` is enabled) and always resets internal PHPMailer recipient/attachment state inside a `finally` block so a reused instance can never leak recipients or attachments to a subsequent email.
+
+## 2. Six-Tab Configuration (`WireMailPHPMailerConfig`)
+
+All transport settings live in **Modules -> Configure -> WireMailPHPMailer**, organized into six focused tabs:
+
+- **`TabGeneral`:** Default From address/name, charset, encoding, and content defaults.
+- **`TabRouting`:** Reply-To, Return-Path, and routing defaults.
+- **`TabTransport`:** Transport selector (`SMTP`, `Sendmail`, `mail()`), `dsn`, host, port, encryption, credentials, and `OAuth2` settings.
+- **`TabDKIM`:** Domain, selector, identity, private key string/file, and passphrase.
+- **`TabAdvanced`:** Timeout, TLS peer verification, SMTP keep-alive, and `Debugoutput` (defaults to `'error_log'`).
+- **`TabTest`:** Built-in live test email sender (automatically disabled when `$config->demo` is active).
+
+## 3. Pluggable `PHPMailer` Instance (`getInstance()` & `setMailer()`)
+
+- `getInstance(bool $initialize = true, bool $exceptions = false)` returns the configured `PHPMailer` transport object for advanced customization.
+- `setMailer(?PHPMailer $mailer)` injects a custom transport or test double in Pest/PHPUnit tests so mail flows can be verified with zero network calls.
+
+<Aside type="tip" title="Clearing Recipients Cleanly">
+  Calling `$mail->to(null)` clears `to`, `cc`, and `bcc` recipients together. Call `$mail->cc(null)` or `$mail->bcc(null)` to clear only those lists.
+</Aside>
+
+<NextSteps
+  items={[
+    { title: 'Installation & Requirements', href: '/wire-mail-phpmailer/installation/', description: 'Install trk/processwire-php-mailer and verify SMTP delivery.' },
+    { title: 'Security, Secrets & Attachments', href: '/wire-mail-phpmailer/security-and-attachments/', description: 'Review write-only secrets, DSN redaction, and attachment path guards.' },
+  ]}
+/>

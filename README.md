@@ -9,6 +9,13 @@ A robust, modern integration of the popular [PHPMailer](https://github.com/PHPMa
 
 ## Installation
 
+```bash
+composer require trk/processwire-php-mailer
+php vendor/bin/wire module:install --name=WireMailPHPMailer
+```
+
+Or install manually:
+
 1. Copy the module files into your `site/modules/WireMailPHPMailer/` directory.
 2. In the ProcessWire admin, go to **Modules \> Refresh**.
 3. Locate **WireMailPHPMailer** under the *WireMail* section and click **Install**.
@@ -25,6 +32,12 @@ You can use the module through the standard ProcessWire `WireMail` API or access
 This approach seamlessly integrates into existing ProcessWire core API workflows.
 
 ```php
+<?php
+
+declare(strict_types=1);
+
+namespace ProcessWire;
+
 $mail = $this->wire()->mail->new();
 
 $mail->from('from@example.com')
@@ -42,7 +55,15 @@ $mail->from('from@example.com')
 
 If you need advanced configuration, inline embeds, or specific PHPMailer features, you can interact with the `PHPMailer` instance directly.
 
+> **Note:** Calling `$wireMail->getInstance()->send()` directly bypasses `WireMailPHPMailer::___send()` guards (`$config->demo` blocking, DSN error redaction, and automatic `resetMessageState(true)`). Prefer `$this->wire()->mail->new()->send()` whenever possible.
+
 ```php
+<?php
+
+declare(strict_types=1);
+
+namespace ProcessWire;
+
 /** @var WireMailPHPMailer $wireMail */
 $wireMail = $this->wire()->modules->get('WireMailPHPMailer');
 
@@ -57,21 +78,27 @@ $mail->AltBody = 'Hello World - ProcessWire + PHPMailer';
 if ($mail->send()) {
 	echo 'Message has been sent.';
 } else {
-	echo 'Message could not be sent. Mailer Error: ' . $mail->ErrorInfo;
+	echo 'Message could not be sent. Mailer Error: ' . $this->wire()->sanitizer->entities($mail->ErrorInfo);
 }
 ```
 
 ## Features & Configuration
 
-The module provides an extensive settings page in the ProcessWire admin (`Modules > Configure > WireMailPHPMailer`) where you can define:
+The module provides an extensive settings page in the ProcessWire admin (`Modules > Configure > WireMailPHPMailer`):
 
-- **Transport method:** SMTP, Sendmail, or native `mail()`
-- **SMTP credentials:** Host, Port, Username, Password, AutoTLS (enabled by default)
-- **SMTP via DSN:** A single Data Source Name string (e.g., `smtps://user:password@smtp.example.com:465`) that overrides Host/Port/SMTPSecure/Username/Password. Powered by PHPMailer's native DSNConfigurator.
-- **Encryption:** SSL / TLS
-- **Authentication Types:** LOGIN, PLAIN, CRAM-MD5, and native **XOAUTH2** support.
-- **DKIM Signing:** Domain, Identity, Selector, Path to Private Key
-- **Global Defaults:** Default Envelope Sender (`Sender`), From (`From`/`FromName`), and Subject (`Subject`).
+| Setting | Type | Default | Description |
+|---|---|---|---|
+| `Mailer` | `string` | `mail` | Transport backend: `mail`, `sendmail`, or `smtp`. |
+| `dsn` | `string` | `''` | Write-only SMTP DSN (`smtp://` or `smtps://`) overriding discrete SMTP host/port/TLS/auth fields. |
+| `Host` | `string` | `localhost` | SMTP host(s), semicolon-delimited for fallback. |
+| `Port` | `int` | `587` | SMTP server port (`587` TLS, `465` SSL). |
+| `SMTPSecure` | `string` | `tls` | Encryption mode (`tls`, `ssl`, or empty). |
+| `SMTPAuth` | `bool` | `false` | Enable SMTP authentication using `Username`/`Password` or XOAUTH2. |
+| `AuthType` | `string` | `''` | Auth mechanism (`CRAM-MD5`, `LOGIN`, `PLAIN`, `XOAUTH2`). |
+| `OAuthProvider` | `string` | `google` | OAuth2 provider (`google`, `yahoo`, `microsoft`, `azure`). |
+| `DKIM_domain` | `string` | `''` | DKIM signing domain paired with selector, identity, and private key. |
+| `Debugoutput` | `string` | `error_log` | Debug output sink (`error_log`, `echo`, or `html`; redacting closure active when `SMTPDebug > 0`). |
+| `_clear_secrets` | `array` | `[]` | Checkboxes to explicitly clear any stored write-only secret on save. |
 
 ## XOAUTH2 (Google, Microsoft, Yahoo, Azure) Support
 
@@ -106,9 +133,34 @@ That's it! WireMailPHPMailer will intercept ProcessWire's Mail sends and handle 
 
 ## Support & Links
 
+- [`API.md`](API.md) — Full public API and `OAuthProvider` reference
+- [`AGENTS.md`](AGENTS.md) — Internal architecture and security invariants
 - [PHPMailer Documentation & Wiki](https://github.com/PHPMailer/PHPMailer/wiki)
 - [PHPMailer Advanced Examples](https://github.com/PHPMailer/PHPMailer/tree/master/examples)
 
+## Hooks, Security & Permissions
+
+- **Hookable send:** `WireMailPHPMailer::send()` (`___send()`) returns the sent recipient count (`0` on failure or `$config->demo`) and resets message state in `finally`.
+
+```php
+<?php
+
+declare(strict_types=1);
+
+namespace ProcessWire;
+
+$wire->addHookAfter('WireMailPHPMailer::send', function (HookEvent $event): void {
+	$sentCount = (int) $event->return;
+	if ($sentCount === 0) {
+		$event->wire()->log->save('mail-audit', 'Outbound email failed or was blocked.');
+	}
+});
+```
+
+- **Write-only secrets:** `dsn`, `Password`, `OAuthClientSecret`, `OAuthRefreshToken`, `DKIM_passphrase`, and `DKIM_private_string` are masked before `Inputfield::render`, preserved on blank saves, and can be cleared via `_clear_secrets`.
+- **Transport & path hardening:** `Debugoutput` defaults to `'error_log'` (redacting SMTP `AUTH`/`334`/XOAUTH2 credentials and DSN secrets whenever `SMTPDebug > 0`), SMTP DSNs restrict schemes to `smtp`/`smtps` with allowlisted header-sanitized query keys, and attachments reject stream wrappers, symlinks, `..` traversal, and `site/config*.php`.
+- **Demo mode:** When `$config->demo` is enabled, outbound email delivery, OAuth2 token callbacks, and admin `_test_email` sends are blocked.
+
 ## License
 
-This module is free and open-source software.
+MIT License.
