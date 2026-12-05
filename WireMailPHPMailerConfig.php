@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace ProcessWire;
 
-require_once __DIR__ . '/WireMailPHPMailer.module.php';
+use Totoglu\WireMailPHPMailer\OAuthProvider;
 
 /**
  * Class WireMailPHPMailerConfig
@@ -18,11 +18,26 @@ require_once __DIR__ . '/WireMailPHPMailer.module.php';
 class WireMailPHPMailerConfig extends ModuleConfig
 {
 	/**
+	 * Configuration keys treated as write-only secrets in the admin UI
+	 *
+	 * @var list<string>
+	 */
+	private const SECRET_FIELDS = [
+		'dsn',
+		'Password',
+		'OAuthClientSecret',
+		'OAuthRefreshToken',
+		'DKIM_passphrase',
+		'DKIM_private_string',
+	];
+
+	/**
 	 * Define default module configuration fields
 	 */
 	public function __construct()
 	{
 		parent::__construct();
+		$this->wire()->classLoader->addNamespace('Totoglu\\WireMailPHPMailer', __DIR__ . '/src/');
 
 		$providerOptions = [];
 		foreach (OAuthProvider::cases() as $case) {
@@ -199,6 +214,7 @@ class WireMailPHPMailerConfig extends ModuleConfig
 								'label' => __('DSN'),
 								'description' => __('A Data Source Name (DSN) string for SMTP setup.'),
 								'notes' => __('Overrides Host, Port, SMTPSecure, Username, Password. e.g. smtps://user:password@smtp.example.com:465'),
+								'attr' => ['type' => 'password'],
 								'value' => '',
 								'collapsed' => Inputfield::collapsedBlank,
 							],
@@ -441,6 +457,7 @@ class WireMailPHPMailerConfig extends ModuleConfig
 						'attr' => [
 							'type' => 'password',
 						],
+						'maxlength' => 0,
 						'value' => '',
 						'collapsed' => Inputfield::collapsedNever,
 						'columnWidth' => 50,
@@ -514,13 +531,28 @@ class WireMailPHPMailerConfig extends ModuleConfig
 						'label' => __('Debug output'),
 						'description' => __('How to handle debug output.'),
 						'required' => true,
-						'value' => 'html',
+						'value' => 'error_log',
 						'options' => [
 							'echo' => __('Output plain-text as-is, appropriate for CLI'),
 							'html' => __('Output escaped, line breaks converted to `<br>`, appropriate for browser output'),
 							'error_log' => __('Output to error log as configured in php.ini'),
 						],
 						'collapsed' => Inputfield::collapsedNever,
+					],
+					'_clear_secrets' => [
+						'type' => 'InputfieldCheckboxes',
+						'label' => __('Clear Stored Secrets'),
+						'description' => __('Check any stored credential below to permanently clear it on save.'),
+						'value' => [],
+						'options' => [
+							'dsn' => __('Clear SMTP DSN'),
+							'Password' => __('Clear SMTP Password'),
+							'OAuthClientSecret' => __('Clear OAuth Client Secret'),
+							'OAuthRefreshToken' => __('Clear OAuth Refresh Token'),
+							'DKIM_passphrase' => __('Clear DKIM Passphrase'),
+							'DKIM_private_string' => __('Clear DKIM Private Key String'),
+						],
+						'collapsed' => Inputfield::collapsedYes,
 					],
 				],
 			],
@@ -546,11 +578,8 @@ class WireMailPHPMailerConfig extends ModuleConfig
 	 */
 	public function getInputfields(): InputfieldWrapper
 	{
-		$page = $this->wire()->page;
 		$config = $this->wire()->config;
-		$baseUrl = ($page !== null && $page->id > 0)
-			? $page->httpUrl()
-			: $config->urls->httpAdmin . 'module/edit';
+		$baseUrl = $config->urls->httpAdmin . 'module/edit';
 		$rawProvider = (string) ($this->data['OAuthProvider'] ?? $this->get('OAuthProvider'));
 
 		$oauthConfig = [
@@ -563,10 +592,92 @@ class WireMailPHPMailerConfig extends ModuleConfig
 
 		$inputfields = parent::getInputfields();
 
+		$this->maskSecretInputfields($inputfields);
+		$this->registerSecretPreservationHook();
 		$this->registerTestEmailHook();
 		$this->handleOAuthSection($inputfields, $oauthConfig);
 
 		return $inputfields;
+	}
+
+	/**
+	 * Mask stored secret values right before render so ModulesConfigs::getModuleConfigInputfields()
+	 * cannot re-inject raw credentials into admin HTML DOM attributes.
+	 */
+	private function maskSecretInputfields(InputfieldWrapper $inputfields): void
+	{
+		$placeholder = $this->_('Saved secret (leave blank to keep current value)');
+		foreach (self::SECRET_FIELDS as $fieldName) {
+			$field = $inputfields->getChildByName($fieldName);
+			if (!$field instanceof Inputfield) {
+				continue;
+			}
+			$stored = $this->data[$fieldName] ?? $this->get($fieldName);
+			if (is_string($stored) && $stored !== '') {
+				$field->attr('value', '');
+				$field->attr('placeholder', $placeholder);
+			}
+			$field->addHookBefore('render', static function (HookEvent $event) use ($placeholder): void {
+				$target = $event->object;
+				if (!$target instanceof Inputfield) {
+					return;
+				}
+				$current = $target->attr('value');
+				if (is_string($current) && $current !== '') {
+					$target->attr('value', '');
+					$target->attr('placeholder', $placeholder);
+				}
+			});
+		}
+	}
+
+	/**
+	 * Preserve previously saved secrets when secret inputs are submitted blank during config saves,
+	 * unless explicitly checked in `_clear_secrets`.
+	 */
+	private function registerSecretPreservationHook(): void
+	{
+		$input = $this->wire()->input;
+		if (!$input->requestMethod('POST')) {
+			return;
+		}
+
+		$this->wire()->addHookBefore('Modules::saveConfig', function (HookEvent $event): void {
+			$moduleName = (string) $event->arguments(0);
+			if ($moduleName !== 'WireMailPHPMailer') {
+				return;
+			}
+			$event->removeHook(null);
+
+			$incoming = $event->arguments(1);
+			if (!is_array($incoming)) {
+				return;
+			}
+
+			$rawClear = $event->wire()->input->post('_clear_secrets');
+			$clearList = is_array($rawClear) ? array_map(static fn(mixed $v): string => (string) $v, $rawClear) : [];
+			unset($incoming['_clear_secrets']);
+
+			$existing = $event->wire()->modules->getConfig('WireMailPHPMailer');
+			if (!is_array($existing)) {
+				$event->arguments(1, $incoming);
+				return;
+			}
+
+			foreach (self::SECRET_FIELDS as $fieldName) {
+				if (in_array($fieldName, $clearList, true)) {
+					$incoming[$fieldName] = '';
+					continue;
+				}
+				$newVal = $incoming[$fieldName] ?? null;
+				$oldVal = $existing[$fieldName] ?? null;
+				if (($newVal === '' || $newVal === null) && is_string($oldVal) && $oldVal !== '') {
+					$incoming[$fieldName] = $oldVal;
+				}
+			}
+
+			$event->arguments(1, $incoming);
+		});
 	}
 
 	/**
@@ -584,6 +695,11 @@ class WireMailPHPMailerConfig extends ModuleConfig
 
 		$rawEmail = $input->post('_test_email');
 		if (!is_string($rawEmail) || $rawEmail === '' || !$session->CSRF->hasValidToken()) {
+			return;
+		}
+
+		if (!empty($this->wire()->config->demo)) {
+			$this->warning($this->_('Test email sending is disabled in demo mode.'));
 			return;
 		}
 
@@ -619,11 +735,12 @@ class WireMailPHPMailerConfig extends ModuleConfig
 					if ($numSent > 0) {
 						$this->message(sprintf($this->_('Test email successfully sent to %s'), $testEmail));
 					} else {
-						$this->error(sprintf($this->_('Failed to send test email to %s. Check Tracy Debugger or Error Logs.'), $testEmail));
+						$this->error(sprintf($this->_('Failed to send test email to %s. Check the WireMailPHPMailer error logs.'), $testEmail));
 					}
 				}
 			} catch (\Throwable $e) {
-				$message = sprintf($this->_('Test email exception: %s'), $e->getMessage());
+				$safeError = WireMailPHPMailer::redactDsnCredentials($e->getMessage());
+				$message = sprintf($this->_('Test email exception: %s'), $safeError);
 				$event->wire()->log->save('WireMailPHPMailer', $message);
 				$this->error($message);
 			}
@@ -653,6 +770,9 @@ class WireMailPHPMailerConfig extends ModuleConfig
 	 */
 	private function processOAuthCallback(?object $providerObj, InputfieldWrapper $inputfields, string $redirectUri): void
 	{
+		if (!empty($this->wire()->config->demo)) {
+			return;
+		}
 		$input = $this->wire()->input;
 		$oauthCode = $input->get('code');
 		if (!is_string($oauthCode) || $oauthCode === '' || $providerObj === null || !method_exists($providerObj, 'getAccessToken')) {
@@ -670,11 +790,11 @@ class WireMailPHPMailerConfig extends ModuleConfig
 		}
 
 		try {
-			$token = $providerObj->getAccessToken('authorization_code', [
-				'code' => $oauthCode,
-			]);
-			$refreshToken = is_object($token) && method_exists($token, 'getRefreshToken')
-				? (string) $token->getRefreshToken()
+			$token = is_callable([$providerObj, 'getAccessToken'])
+				? call_user_func([$providerObj, 'getAccessToken'], 'authorization_code', ['code' => $oauthCode])
+				: null;
+			$refreshToken = is_object($token) && is_callable([$token, 'getRefreshToken'])
+				? (string) call_user_func([$token, 'getRefreshToken'])
 				: '';
 
 			if ($refreshToken === '') {
@@ -685,17 +805,13 @@ class WireMailPHPMailerConfig extends ModuleConfig
 			$this->wire()->modules->saveConfig('WireMailPHPMailer', 'OAuthRefreshToken', $refreshToken);
 			$this->set('OAuthRefreshToken', $refreshToken);
 
-			$refreshField = $inputfields->getChildByName('OAuthRefreshToken');
-			if ($refreshField !== null) {
-				$refreshField->attr('value', $refreshToken);
-			}
-
 			$this->message($this->_('Successfully generated and saved Refresh Token.'));
 			if ($redirectUri !== '?name=WireMailPHPMailer') {
 				$session->redirect($redirectUri, false);
 			}
 		} catch (\Throwable $e) {
-			$message = sprintf($this->_('OAuth Token Error: %s'), $e->getMessage());
+			$safeError = WireMailPHPMailer::redactDsnCredentials($e->getMessage());
+			$message = sprintf($this->_('OAuth Token Error: %s'), $safeError);
 			$this->wire()->log->save('WireMailPHPMailer', $message);
 			$this->error($message);
 		}
@@ -715,7 +831,7 @@ class WireMailPHPMailerConfig extends ModuleConfig
 		/** @var InputfieldMarkup $markup */
 		$markup = $this->wire()->modules->get('InputfieldMarkup');
 		$markup->attr('name', '_oauth_markup');
-		$markup->label = __('Authorize Account');
+		$markup->label = $this->_('Authorize OAuth2 Provider');
 
 		if ($providerEnum === null || !$providerEnum->hasRequiredCredentials($oauthConfig['clientId'], $oauthConfig['clientSecret'])) {
 			$markup->markupText = '<p>' . $this->_('Please enter your Client ID & Secret, save the settings, and then a button will appear here to authorize the app and generate a refresh token.') . '</p>';
@@ -726,11 +842,11 @@ class WireMailPHPMailerConfig extends ModuleConfig
 				$sanitizer->entities(strtoupper($oauthConfig['providerName'])),
 				$sanitizer->entities($packageToInstall)
 			) . '</p>';
-		} elseif (method_exists($providerObj, 'getAuthorizationUrl') && !$input->requestMethod('POST')) {
+		} elseif (is_callable([$providerObj, 'getAuthorizationUrl']) && !$input->requestMethod('POST')) {
 			$options = $providerEnum->authorizationOptions();
-			$authUrl = (string) $providerObj->getAuthorizationUrl($options);
-			if (method_exists($providerObj, 'getState')) {
-				$session->setFor('WireMailPHPMailer', 'oauthState', (string) $providerObj->getState());
+			$authUrl = (string) call_user_func([$providerObj, 'getAuthorizationUrl'], $options);
+			if (is_callable([$providerObj, 'getState'])) {
+				$session->setFor('WireMailPHPMailer', 'oauthState', (string) call_user_func([$providerObj, 'getState']));
 			}
 			$escapedAuthUrl = $sanitizer->entities($authUrl);
 			$escapedButtonLabel = $sanitizer->entities(
@@ -738,8 +854,10 @@ class WireMailPHPMailerConfig extends ModuleConfig
 			);
 			$escapedRedirectUri = $sanitizer->entities($oauthConfig['redirectUri']);
 
+			$redirectNotePrefix = $this->_('Clicking this button will take you to the OAuth provider. You will be redirected back here afterwards. Make sure you have added:');
+			$redirectNoteSuffix = $this->_('as an authorized Redirect URI / Reply URL in your app console.');
 			$markup->markupText = "<a href='{$escapedAuthUrl}' class='ui-button ui-widget ui-corner-all'>{$escapedButtonLabel}</a>"
-				. "<p class='notes'>" . $this->_('Clicking this button will take you to the OAuth provider. You will be redirected back here afterwards. Make sure you have added:') . '<br><b>' . $escapedRedirectUri . '</b><br>' . $this->_('as an authorized Redirect URI / Reply URL in your app console.') . '</p>';
+				. "<p class='notes'>{$redirectNotePrefix}<br><b>{$escapedRedirectUri}</b><br>{$redirectNoteSuffix}</p>";
 		}
 
 		return $markup;

@@ -7,135 +7,9 @@ namespace ProcessWire;
 use PHPMailer\PHPMailer\DSNConfigurator;
 use PHPMailer\PHPMailer\OAuth;
 use PHPMailer\PHPMailer\PHPMailer;
+use Totoglu\WireMailPHPMailer\OAuthProvider;
 
 require_once __DIR__ . '/vendor/autoload.php';
-
-/**
- * Supported OAuth2 Providers for XOAUTH2 SMTP authentication
- */
-enum OAuthProvider: string
-{
-	case Google = 'google';
-	case Yahoo = 'yahoo';
-	case Microsoft = 'microsoft';
-	case Azure = 'azure';
-
-	/**
-	 * Translated human-readable provider label
-	 */
-	public function label(): string
-	{
-		return match ($this) {
-			self::Google => __('Google'),
-			self::Yahoo => __('Yahoo'),
-			self::Microsoft => __('Microsoft'),
-			self::Azure => __('Microsoft Azure (Greew)'),
-		};
-	}
-
-	/**
-	 * Composer package name required for this provider
-	 */
-	public function packageName(): string
-	{
-		return match ($this) {
-			self::Google => 'league/oauth2-google',
-			self::Yahoo => 'hayageek/oauth2-yahoo',
-			self::Microsoft => 'stevenmaguire/oauth2-microsoft',
-			self::Azure => 'greew/oauth2-azure-provider',
-		};
-	}
-
-	/**
-	 * Fully-qualified provider class name
-	 */
-	public function providerClass(): string
-	{
-		return match ($this) {
-			self::Google => '\\League\\OAuth2\\Client\\Provider\\Google',
-			self::Yahoo => '\\Hayageek\\OAuth2\\Client\\Provider\\Yahoo',
-			self::Microsoft => '\\Stevenmaguire\\OAuth2\\Client\\Provider\\Microsoft',
-			self::Azure => '\\Greew\\OAuth2\\Client\\Provider\\Azure',
-		};
-	}
-
-	/**
-	 * Options passed to getAuthorizationUrl()
-	 *
-	 * @return array<string, mixed>
-	 */
-	public function authorizationOptions(): array
-	{
-		return match ($this) {
-			self::Google => [
-				'prompt' => 'consent',
-				'scope' => ['https://mail.google.com/'],
-			],
-			self::Azure => [
-				'scope' => [
-					'https://outlook.office.com/SMTP.Send',
-					'offline_access',
-				],
-			],
-			self::Yahoo, self::Microsoft => [],
-		};
-	}
-
-	/**
-	 * Whether the underlying Composer package for this provider is installed
-	 */
-	public function isInstalled(): bool
-	{
-		return class_exists($this->providerClass());
-	}
-
-	/**
-	 * Whether the required client credentials are provided
-	 */
-	public function hasRequiredCredentials(string $clientId, string $clientSecret): bool
-	{
-		return $clientId !== '' && ($clientSecret !== '' || $this === self::Azure);
-	}
-
-	/**
-	 * Instantiate the underlying OAuth2 provider if its package is installed
-	 *
-	 * @param array{clientId?: string, clientSecret?: string, redirectUri?: string, tenantId?: string, extra?: array<string, mixed>} $config
-	 */
-	public function createProvider(array $config): ?object
-	{
-		$clientId = $config['clientId'] ?? '';
-		$clientSecret = $config['clientSecret'] ?? '';
-		$redirectUri = $config['redirectUri'] ?? '';
-		$tenantId = $config['tenantId'] ?? 'common';
-		$extra = $config['extra'] ?? [];
-
-		if (!$this->hasRequiredCredentials($clientId, $clientSecret) || !$this->isInstalled()) {
-			return null;
-		}
-
-		$class = $this->providerClass();
-
-		$baseArgs = [
-			'clientId' => $clientId,
-			'clientSecret' => $clientSecret,
-			'redirectUri' => $redirectUri,
-		];
-
-		$providerArgs = match ($this) {
-			self::Google => ['accessType' => 'offline'],
-			self::Azure => [
-				'tenantId' => $tenantId !== '' ? $tenantId : 'common',
-				'defaultEndPointVersion' => '2.0',
-			],
-			self::Yahoo, self::Microsoft => [],
-		};
-
-		$args = array_replace($baseArgs, $providerArgs, $extra);
-
-		return new $class($args);
-	}
-}
 
 /**
  * Class WireMailPHPMailer
@@ -219,6 +93,55 @@ class WireMailPHPMailer extends WireMail implements Module, ConfigurableModule
 	];
 
 	/**
+	 * Allowlisted PHPMailer Debugoutput modes
+	 *
+	 * @var list<string>
+	 */
+	private const ALLOWED_DEBUG_OUTPUTS = [
+		'echo',
+		'html',
+		'error_log',
+	];
+
+	/**
+	 * Allowlisted query parameters accepted inside SMTP DSN strings
+	 *
+	 * @var list<string>
+	 */
+	private const ALLOWED_DSN_QUERY_KEYS = [
+		'SMTPAutoTLS',
+		'Timeout',
+		'SMTPKeepAlive',
+		'AuthType',
+		'Helo',
+		'CharSet',
+		'Encoding',
+		'SMTPDebug',
+	];
+
+	/**
+	 * Header-sensitive PHPMailer properties sanitized against CR/LF injection
+	 *
+	 * @var list<string>
+	 */
+	private const HEADER_SANITIZED_PROPS = [
+		'CharSet',
+		'ContentType',
+		'Encoding',
+		'XMailer',
+		'Hostname',
+		'Sender',
+		'FromName',
+		'From',
+		'Subject',
+		'Helo',
+		'AuthType',
+		'DKIM_domain',
+		'DKIM_identity',
+		'DKIM_selector',
+	];
+
+	/**
 	 * CC recipients indexed by email => name
 	 *
 	 * @var array<string, string>
@@ -238,28 +161,12 @@ class WireMailPHPMailer extends WireMail implements Module, ConfigurableModule
 	protected ?PHPMailer $customMailer = null;
 
 	/**
-	 * Module info
-	 *
-	 * @see Module
-	 * @return array<string, mixed>
+	 * Register module PSR-4 namespace via WireClassLoader
 	 */
-	public static function getModuleInfo(): array
+	public function __construct()
 	{
-		return [
-			'title' => 'WireMailPHPMailer',
-			'version' => 153,
-			'summary' => __('This module extends WireMail base class, integrating the PHPMailer mailing library into ProcessWire.'),
-			'href' => 'https://github.com/trk/WireMailPHPMailer',
-			'author' => 'İskender TOTOĞLU | @ukyo(community), @trk (Github), https://www.altivebir.com',
-			'requires' => [
-				'ProcessWire>=3.0.210',
-				'PHP>=8.4.0',
-			],
-			'installs' => [],
-			'icon' => 'envelope-o',
-			'singular' => false,
-			'autoload' => false,
-		];
+		parent::__construct();
+		$this->wire()->classLoader->addNamespace('Totoglu\\WireMailPHPMailer', __DIR__ . '/src/');
 	}
 
 	/**
@@ -430,6 +337,154 @@ class WireMailPHPMailer extends WireMail implements Module, ConfigurableModule
 	}
 
 	/**
+	 * Redact credentials from smtp:// and smtps:// DSN strings in log/error output
+	 */
+	public static function redactDsnCredentials(string $text): string
+	{
+		$redacted = preg_replace('~\b(smtps?://)[^\s/?#]+@~i', '$1[REDACTED]@', $text);
+		return is_string($redacted) ? $redacted : $text;
+	}
+
+	/**
+	 * Validate that a file path points to a safe, readable, non-symlink local file
+	 */
+	private function isSafeLocalFilePath(string $path, bool $blockConfigFiles = false): bool
+	{
+		if ($path === '' || str_contains($path, "\0")) {
+			return false;
+		}
+		if (preg_match('#^[a-zA-Z][a-zA-Z0-9+.-]*://#', $path) === 1) {
+			return false;
+		}
+		if (preg_match('#(?:^|[\\\\/])\.\.(?:[\\\\/]|$)#', $path) === 1) {
+			return false;
+		}
+		if (is_link($path) || !is_file($path) || !is_readable($path)) {
+			return false;
+		}
+
+		$realPath = realpath($path);
+		if ($realPath === false) {
+			return false;
+		}
+
+		if ($blockConfigFiles) {
+			$sitePath = $this->wire()->config->paths->site;
+			$realSite = realpath($sitePath);
+			$siteBase = rtrim(is_string($realSite) ? $realSite : $sitePath, '/\\');
+			if (preg_match('#^' . preg_quote($siteBase, '#') . '[\\\\/]config(?:\-[^\\\\/]+)?\.php$#i', $realPath) === 1) {
+				return false;
+			}
+		}
+
+		return true;
+	}
+
+	/**
+	 * Validate SMTP DSN scheme and filter query parameters to an explicit allowlist
+	 */
+	private function sanitizeSmtpDsn(string $dsn): string
+	{
+		$parts = parse_url($dsn);
+		if (!is_array($parts)) {
+			throw new \InvalidArgumentException('Invalid SMTP DSN.');
+		}
+
+		$scheme = strtolower((string) ($parts['scheme'] ?? ''));
+		$host = (string) ($parts['host'] ?? '');
+		if (!in_array($scheme, ['smtp', 'smtps'], true) || $host === '') {
+			throw new \InvalidArgumentException('Unsupported or invalid SMTP DSN scheme.');
+		}
+
+		$rebuilt = $scheme . '://';
+		if (isset($parts['user']) && $parts['user'] !== '') {
+			$rebuilt .= $parts['user'];
+			if (isset($parts['pass']) && $parts['pass'] !== '') {
+				$rebuilt .= ':' . $parts['pass'];
+			}
+			$rebuilt .= '@';
+		}
+
+		$rebuilt .= $host;
+		if (isset($parts['port'])) {
+			$rebuilt .= ':' . $parts['port'];
+		}
+
+		if (isset($parts['query']) && $parts['query'] !== '') {
+			$queryParams = [];
+			parse_str($parts['query'], $queryParams);
+			$filtered = [];
+			foreach ($queryParams as $paramKey => $paramVal) {
+				$keyStr = (string) $paramKey;
+				if (!in_array($keyStr, self::ALLOWED_DSN_QUERY_KEYS, true) || !is_scalar($paramVal)) {
+					continue;
+				}
+				$valStr = (string) $paramVal;
+				if (in_array($keyStr, self::HEADER_SANITIZED_PROPS, true)) {
+					$valStr = $this->sanitizeHeaderValue($valStr);
+				}
+				$filtered[$keyStr] = $valStr;
+			}
+			if ($filtered !== []) {
+				$rebuilt .= '?' . http_build_query($filtered, '', '&', PHP_QUERY_RFC3986);
+			}
+		}
+
+		return $rebuilt;
+	}
+
+	/**
+	 * Build a redacting PHPMailer Debugoutput closure when SMTPDebug > 0
+	 */
+	private function createRedactingDebugHandler(string $mode): \Closure
+	{
+		$expectChallengeResponse = false;
+
+		return function (string $str, int $level = 0) use ($mode, &$expectChallengeResponse): void {
+			$sanitized = $str;
+
+			if ($expectChallengeResponse) {
+				if (preg_match('/^(.*CLIENT\s*->\s*SERVER:\s*).*$/is', $sanitized, $m) === 1) {
+					$trailingNewline = str_ends_with($sanitized, "\n") ? "\n" : '';
+					$sanitized = $m[1] . '[REDACTED]' . $trailingNewline;
+					$expectChallengeResponse = false;
+				} elseif (preg_match('/SERVER\s*->\s*CLIENT:/i', $sanitized) !== 1) {
+					$trailingNewline = str_ends_with($sanitized, "\n") ? "\n" : '';
+					$sanitized = '[REDACTED]' . $trailingNewline;
+					$expectChallengeResponse = false;
+				}
+			}
+
+			if (preg_match('/(?:SERVER\s*->\s*CLIENT:\s*)?334\b/i', $sanitized) === 1) {
+				$expectChallengeResponse = true;
+			}
+
+			$redactedAuth = preg_replace('/\b(AUTH\s+(?:XOAUTH2|PLAIN|LOGIN|CRAM-MD5)\s+)\S+/i', '$1[REDACTED]', $sanitized);
+			if (is_string($redactedAuth)) {
+				$sanitized = $redactedAuth;
+			}
+
+			$redactedBearer = preg_replace('/\b(Authorization:\s*Bearer\s+)\S+/i', '$1[REDACTED]', $sanitized);
+			if (is_string($redactedBearer)) {
+				$sanitized = $redactedBearer;
+			}
+
+			$sanitized = self::redactDsnCredentials($sanitized);
+
+			$isCli = PHP_SAPI === 'cli' || PHP_SAPI === 'phpdbg';
+			$canEcho = $isCli || ($this->wire()->config->debug && $this->wire()->user->isSuperuser());
+
+			if ($mode === 'echo' && $canEcho) {
+				echo $sanitized;
+			} elseif ($mode === 'html' && $canEcho) {
+				echo nl2br($this->wire()->sanitizer->entities($sanitized));
+			} else {
+				$this->wire()->log->save('WireMailPHPMailer', trim($sanitized));
+			}
+		};
+	}
+
+	/**
 	 * Apply module settings to a PHPMailer instance
 	 */
 	protected function setModuleSettings(PHPMailer $instance): PHPMailer
@@ -447,6 +502,8 @@ class WireMailPHPMailer extends WireMail implements Module, ConfigurableModule
 		} else {
 			$instance->isMail();
 		}
+
+		$instance->Debugoutput = 'error_log';
 
 		foreach ($data as $key => $value) {
 			$key = (string) $key;
@@ -470,8 +527,17 @@ class WireMailPHPMailer extends WireMail implements Module, ConfigurableModule
 				if ($strVal === '' && !in_array($key, self::PHPMAILER_EMPTY_ALLOWED_PROPS, true)) {
 					continue;
 				}
+				if ($key === 'Debugoutput' && !in_array($strVal, self::ALLOWED_DEBUG_OUTPUTS, true)) {
+					$strVal = 'error_log';
+				}
+				if ($key === 'DKIM_private' && !$this->isSafeLocalFilePath($strVal, false)) {
+					continue;
+				}
 				if ($key === 'ContentType' && $strVal !== PHPMailer::CONTENT_TYPE_PLAINTEXT && $strVal !== PHPMailer::CONTENT_TYPE_TEXT_HTML) {
 					$strVal = PHPMailer::CONTENT_TYPE_TEXT_HTML;
+				}
+				if (in_array($key, self::HEADER_SANITIZED_PROPS, true)) {
+					$strVal = $this->sanitizeHeaderValue($strVal);
 				}
 				$instance->set($key, $strVal);
 			}
@@ -479,8 +545,9 @@ class WireMailPHPMailer extends WireMail implements Module, ConfigurableModule
 
 		if ($mailer === 'smtp') {
 			if ($smtpDsn !== '') {
+				$sanitizedDsn = $this->sanitizeSmtpDsn($smtpDsn);
 				$configurator = new DSNConfigurator();
-				$instance = $configurator->configure($instance, $smtpDsn);
+				$instance = $configurator->configure($instance, $sanitizedDsn);
 			}
 
 			if (isset($data['AuthType']) && $data['AuthType'] === 'XOAUTH2') {
@@ -517,6 +584,16 @@ class WireMailPHPMailer extends WireMail implements Module, ConfigurableModule
 					);
 				}
 			}
+		}
+
+		$debugMode = is_string($instance->Debugoutput) && in_array($instance->Debugoutput, self::ALLOWED_DEBUG_OUTPUTS, true)
+			? $instance->Debugoutput
+			: 'error_log';
+
+		if ($instance->SMTPDebug > 0) {
+			$instance->Debugoutput = $this->createRedactingDebugHandler($debugMode);
+		} else {
+			$instance->Debugoutput = $debugMode;
 		}
 
 		return $instance;
@@ -706,11 +783,40 @@ class WireMailPHPMailer extends WireMail implements Module, ConfigurableModule
 		$wireAttachments = is_array($this->mail['attachments'] ?? null) ? $this->mail['attachments'] : [];
 		foreach ($wireAttachments as $filename => $file) {
 			$filePath = (string) $file;
-			if ($filePath !== '') {
+			if ($filePath !== '' && $this->isSafeLocalFilePath($filePath, true)) {
 				$attachmentName = is_string($filename) ? $filename : '';
 				$instance->addAttachment($filePath, $attachmentName);
 			}
 		}
+	}
+
+	/**
+	 * Attach safe local file(s) or clear attachments when null
+	 *
+	 * @param string|array<int|string, string>|null $value
+	 * @param string $filename
+	 */
+	public function attachment($value, $filename = ''): static
+	{
+		if ($value === null) {
+			$this->mail['attachments'] = [];
+			return $this;
+		}
+
+		if (is_array($value)) {
+			foreach ($value as $k => $v) {
+				if (is_string($v) && $v !== '') {
+					$this->attachment($v, is_string($k) ? $k : '');
+				}
+			}
+			return $this;
+		}
+
+		if (is_string($value) && $this->isSafeLocalFilePath($value, true)) {
+			parent::attachment($value, (string) $filename);
+		}
+
+		return $this;
 	}
 
 	/**
@@ -805,9 +911,15 @@ class WireMailPHPMailer extends WireMail implements Module, ConfigurableModule
 	public function ___send(): int
 	{
 		$log = $this->wire()->log;
-		$instance = $this->getInstance();
+		$instance = null;
 
 		try {
+			if ($this->wire()->config->demo) {
+				$log->save('WireMailPHPMailer', $this->_('Outbound email sending is disabled in demo mode.'));
+				return 0;
+			}
+
+			$instance = $this->getInstance();
 			$instance = $this->setUserSettings($instance);
 			$result = $instance->send();
 
@@ -817,13 +929,14 @@ class WireMailPHPMailer extends WireMail implements Module, ConfigurableModule
 				return $count > 0 ? $count : 1;
 			}
 
-			$log->save('WireMailPHPMailer', $this->_('Message could not be sent. Mailer Error:') . ' ' . $instance->ErrorInfo);
+			$error = self::redactDsnCredentials($instance->ErrorInfo);
+			$log->save('WireMailPHPMailer', $this->_('Message could not be sent. Mailer Error:') . ' ' . $error);
 			return 0;
 		} catch (\Throwable $e) {
-			$error = $e->getMessage();
-			if ($instance->ErrorInfo !== '') {
-				$error = $instance->ErrorInfo;
-			}
+			$error = ($instance !== null && $instance->ErrorInfo !== '')
+				? $instance->ErrorInfo
+				: $e->getMessage();
+			$error = self::redactDsnCredentials($error);
 			$log->save('WireMailPHPMailer', $this->_('Message could not be sent. Mailer Error:') . ' ' . $error);
 			return 0;
 		} finally {
