@@ -1,5 +1,7 @@
 # WireMailPHPMailer
 
+> **Documentation:** [docs.totoglu.com/wire-mail-phpmailer/](https://docs.totoglu.com/wire-mail-phpmailer/)
+
 A robust, modern integration of the popular [PHPMailer](https://github.com/PHPMailer/PHPMailer) library for the ProcessWire CMS/CMF. This module transparently extends the core `WireMail` class, allowing you to use advanced mailing features via familiar API calls, or access the native `PHPMailer` instance directly for fine-grained control.
 
 ## Requirements
