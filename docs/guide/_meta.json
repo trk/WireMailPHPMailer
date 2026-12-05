@@ -1,7 +1,7 @@
 {
   "slug": "wire-mail-phpmailer",
   "title": "WireMailPHPMailer",
-  "version": "1.5.3",
+  "version": "1.5.4",
   "icon": "email",
   "qualityGate": "v2",
   "sidebar": [
