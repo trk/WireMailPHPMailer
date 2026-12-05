@@ -15,7 +15,7 @@ require_once __DIR__ . '/bootstrap.php';
 function createFakeMailer(?FakePHPMailer &$fake = null): WireMailPHPMailer
 {
 	/** @var WireMailPHPMailer $mail */
-	$mail = \ProcessWire\wire('modules')->get('WireMailPHPMailer');
+	$mail = \ProcessWire\wire()->modules->get('WireMailPHPMailer');
 	$fake = new FakePHPMailer();
 	$mail->setMailer($fake);
 	return $mail;

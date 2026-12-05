@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace ProcessWire\Tests\Unit;
 
-use ProcessWire\OAuthProvider;
+use Totoglu\WireMailPHPMailer\OAuthProvider;
 
 require_once dirname(__DIR__) . '/bootstrap.php';
 

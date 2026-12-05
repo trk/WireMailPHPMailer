@@ -17,14 +17,14 @@ require_once dirname(__DIR__) . '/bootstrap.php';
 function makeTestMail(?FakePHPMailer &$fake = null): WireMailPHPMailer
 {
 	/** @var WireMailPHPMailer $mail */
-	$mail = \ProcessWire\wire('modules')->get('WireMailPHPMailer');
+	$mail = \ProcessWire\wire()->modules->get('WireMailPHPMailer');
 	$fake = new FakePHPMailer();
 	$mail->setMailer($fake);
 	return $mail;
 }
 
 test('WireMailPHPMailer satisfies ProcessWire Module and WireMail contracts', function (): void {
-	$info = WireMailPHPMailer::getModuleInfo();
+	$info = (require dirname(__DIR__, 2) . '/WireMailPHPMailer.info.php');
 
 	expect($info['version'])->toBeInt()->toBeGreaterThanOrEqual(151)
 		->and($info['singular'])->toBeFalse()
@@ -43,7 +43,7 @@ test('WireMailPHPMailer satisfies ProcessWire Module and WireMail contracts', fu
 	$cmsMail = \ProcessWire\wireMail();
 	expect($cmsMail)->toBeInstanceOf(WireMailPHPMailer::class);
 
-	$serviceMail = \ProcessWire\wire('mail')->new();
+	$serviceMail = \ProcessWire\wire()->mail->new();
 	expect($serviceMail)->toBeInstanceOf(WireMailPHPMailer::class);
 });
 
@@ -497,3 +497,123 @@ test('WireMailPHPMailer resets message state in finally block after send', funct
 		->and($mail->get('bodyHTML'))->toBe('')
 		->and($mail->get('attachments'))->toBe([]);
 });
+
+test('WireMailPHPMailer enforces S1-S7 security hardening (debug allowlist, DSN scheme/query allowlist, safe attachments, CRLF DKIM, demo mode, secret masking)', function (): void {
+	$pw = \ProcessWire\wire();
+
+	// S1: invalid Debugoutput falls back to error_log
+	$mail1 = makeTestMail($fake1);
+	$mail1->set('Debugoutput', 'system');
+	$mail1->to('user@example.com')->send();
+	expect($fake1->Debugoutput)->toBe('error_log');
+
+	// S3 & S4: invalid DSN scheme fails safely inside try/finally and resets message state
+	$mail2 = makeTestMail($fake2);
+	$mail2->set('Mailer', 'smtp');
+	$mail2->set('dsn', 'sendmail://usr/sbin/sendmail');
+	$sent = $mail2->to('user@example.com')->subject('Bad DSN')->send();
+	expect($sent)->toBe(0)
+		->and($mail2->get('to'))->toBe([])
+		->and($mail2->get('subject'))->toBe('');
+
+	// S3: disallowed DSN query params (action_function, Sendmail) are stripped
+	$mail3 = makeTestMail($fake3);
+	$mail3->set('Mailer', 'smtp');
+	$mail3->set('dsn', 'smtps://user:pass@smtp.example.com:465?action_function=system&Timeout=15');
+	$mail3->to('user@example.com')->send();
+	expect($fake3->Host)->toBe('smtp.example.com')
+		->and((int) $fake3->Timeout)->toBe(15)
+		->and($fake3->action_function)->toBe('');
+
+	// S5: stream wrappers, traversal, and site/config.php attachments are rejected
+	$mail4 = makeTestMail($fake4);
+	$mail4->attachment('php://filter/resource=index.php');
+	$mail4->attachment('/tmp/../etc/passwd');
+	$mail4->attachment($pw->config->paths->site . 'config.php');
+	$mail4->to('user@example.com')->send();
+	expect($fake4->getAttachments())->toBe([]);
+
+	// S6: CRLF is stripped from DKIM_domain/selector/identity
+	$mail5 = makeTestMail($fake5);
+	$mail5->set('DKIM_domain', "example.com\r\nBcc: evil@example.com");
+	$mail5->to('user@example.com')->send();
+	expect($fake5->DKIM_domain)->not->toContain("\r")
+		->and($fake5->DKIM_domain)->not->toContain("\n");
+
+	// S7: $config->demo blocks outbound mail
+	$prevDemo = $pw->config->demo;
+	$pw->config->demo = true;
+	try {
+		$mail6 = makeTestMail($fake6);
+		$demoSent = $mail6->to('user@example.com')->subject('Demo')->send();
+		expect($demoSent)->toBe(0)
+			->and($fake6->sendCallCount)->toBe(0)
+			->and($mail6->get('to'))->toBe([]);
+	} finally {
+		$pw->config->demo = $prevDemo;
+	}
+
+	// S2: WireMailPHPMailerConfig masks stored secrets in DOM and uses type=password for dsn
+	$cfg = new \ProcessWire\WireMailPHPMailerConfig();
+	$cfg->set('dsn', 'smtps://u:secret@smtp.example.com:465');
+	$cfg->set('Password', 'super-secret');
+	$fields = $cfg->getInputfields();
+	$dsnField = $fields->getChildByName('dsn');
+	$passField = $fields->getChildByName('Password');
+	expect($dsnField?->attr('type'))->toBe('password')
+		->and($dsnField?->attr('value'))->toBe('')
+		->and($passField?->attr('value'))->toBe('');
+
+	// S2 (Round 2): real Modules::getModuleConfigInputfields() re-populates DB values; render() hook must still mask secrets
+	$originalCfg = $pw->modules->getConfig('WireMailPHPMailer');
+	try {
+		$pw->modules->saveConfig('WireMailPHPMailer', array_merge($originalCfg, [
+			'dsn' => 'smtps://u:dom-secret-dsn@smtp.example.com:465',
+			'Password' => 'dom-secret-password',
+		]));
+		$liveFields = $pw->modules->getModuleConfigInputfields('WireMailPHPMailer');
+		$liveDsn = $liveFields->getChildByName('dsn');
+		$livePass = $liveFields->getChildByName('Password');
+		$dsnHtml = $liveDsn !== null ? (string) $liveDsn->render() : '';
+		$passHtml = $livePass !== null ? (string) $livePass->render() : '';
+		expect($dsnHtml)->not->toContain('dom-secret-dsn')
+			->and($passHtml)->not->toContain('dom-secret-password')
+			->and($liveFields->getChildByName('_clear_secrets'))->not->toBeNull();
+	} finally {
+		$pw->modules->saveConfig('WireMailPHPMailer', $originalCfg);
+	}
+
+	// S1 (Round 2): SMTPDebug > 0 wraps Debugoutput in a redacting closure covering 334 challenge & XOAUTH2 tokens
+	$mail7 = makeTestMail($fake7);
+	$mail7->setArray([
+		'SMTPDebug' => 4,
+		'Debugoutput' => 'echo',
+	]);
+	$mail7->to('user@example.com')->send();
+	expect($fake7->Debugoutput)->toBeInstanceOf(\Closure::class);
+	ob_start();
+	($fake7->Debugoutput)("SERVER -> CLIENT: 334 VXNlcm5hbWU6\n", 2);
+	($fake7->Debugoutput)("CLIENT -> SERVER: dXNlckBleGFtcGxlLmNvbQ==\n", 2);
+	($fake7->Debugoutput)("CLIENT -> SERVER: AUTH XOAUTH2 dXNlcj10ZXN0QGV4YW1wbGUuY29tAWF1dGg9QmVhcmVyIHNlY3JldC10b2tlbgEB\n", 2);
+	$debugCaptured = (string) ob_get_clean();
+	expect($debugCaptured)->not->toContain('dXNlckBleGFtcGxlLmNvbQ==')
+		->and($debugCaptured)->not->toContain('dXNlcj10ZXN0QGV4YW1wbGUuY29t')
+		->and($debugCaptured)->toContain('[REDACTED]');
+
+	// S4 (Round 2): redactDsnCredentials redacts user@domain:password@host safely
+	$redacted = \ProcessWire\WireMailPHPMailer::redactDsnCredentials(
+		'Failed connecting to smtps://user@example.com:s3cr3t@smtp.host:465/path'
+	);
+	expect($redacted)->not->toContain('s3cr3t')
+		->and($redacted)->toContain('smtps://[REDACTED]@smtp.host:465/path');
+
+	// S3/S6 (Round 3): DSN strips SMTPAuth (unsupported by DSNConfigurator) and CRLF-sanitizes CharSet
+	$mail8 = makeTestMail($fake8);
+	$mail8->set('Mailer', 'smtp');
+	$mail8->set('dsn', 'smtps://user:pass@smtp.example.com:465?SMTPAuth=1&CharSet=utf-8%0d%0aX-Injected:1');
+	$sent8 = $mail8->to('user@example.com')->send();
+	expect($sent8)->toBe(1)
+		->and($fake8->CharSet)->not->toContain("\r")
+		->and($fake8->CharSet)->not->toContain("\n");
+});
+

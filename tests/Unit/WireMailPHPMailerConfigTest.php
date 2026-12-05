@@ -188,7 +188,12 @@ test('WireMailPHPMailerConfig renders authorization button and callback URL note
 	expect($markupField)->not->toBeNull()
 		->and($markupField->markupText)->toContain('Authorize via Google')
 		->and($markupField->markupText)->toContain('https://accounts.google.com/o/oauth2/v2/auth?scope=mail')
+		->and($markupField->markupText)->toContain('module/edit?name=WireMailPHPMailer')
 		->and($markupField->markupText)->toContain('as an authorized Redirect URI');
+
+	$dkimPrivateString = $inputfields->getChildByName('DKIM_private_string');
+	expect($dkimPrivateString)->not->toBeNull()
+		->and((int) $dkimPrivateString->get('maxlength'))->toBe(0);
 });
 
 test('WireMailPHPMailerConfig test email hook executes on valid post request', function (): void {
@@ -196,6 +201,7 @@ test('WireMailPHPMailerConfig test email hook executes on valid post request', f
 	$session = $wire->session;
 	$modules = $wire->modules;
 	$input = $wire->input;
+	$originalCfg = $modules->getConfig('WireMailPHPMailer');
 
 	// Prepare mock FakePHPMailer
 	$fakeMailer = new FakePHPMailer();
@@ -205,24 +211,26 @@ test('WireMailPHPMailerConfig test email hook executes on valid post request', f
 		$mail->setMailer($fakeMailer);
 	});
 
-	// Temporarily simulate POST request with CSRF token and _test_email in WireInputData
-	$tokenName = $session->CSRF->getTokenName();
-	$tokenValue = $session->CSRF->getTokenValue();
+	try {
+		// Temporarily simulate POST request with CSRF token and _test_email in WireInputData
+		$tokenName = $session->CSRF->getTokenName();
+		$tokenValue = $session->CSRF->getTokenValue();
 
-	$_SERVER['REQUEST_METHOD'] = 'POST';
-	$input->post->set('_test_email', 'admin@example.org');
-	$input->post->set($tokenName, $tokenValue);
+		$_SERVER['REQUEST_METHOD'] = 'POST';
+		$input->post->set('_test_email', 'admin@example.org');
+		$input->post->set($tokenName, $tokenValue);
 
-	$config = new WireMailPHPMailerConfig();
-	$config->getInputfields(); // This triggers registerTestEmailHook()
+		$config = new WireMailPHPMailerConfig();
+		$config->getInputfields(); // This triggers registerTestEmailHook()
 
-	// Calling saveConfig triggers the hook
-	$modules->saveConfig('WireMailPHPMailer', ['Mailer' => 'mail']);
-
-	// Clean up simulated POST data and hook
-	$_SERVER['REQUEST_METHOD'] = 'GET';
-	$input->post->removeAll();
-	$wire->removeHook($hookId);
+		// Calling saveConfig triggers the hook
+		$modules->saveConfig('WireMailPHPMailer', array_merge($originalCfg, ['Mailer' => 'mail']));
+	} finally {
+		$_SERVER['REQUEST_METHOD'] = 'GET';
+		$input->post->removeAll();
+		$wire->removeHook($hookId);
+		$modules->saveConfig('WireMailPHPMailer', $originalCfg);
+	}
 
 	// Assert that FakePHPMailer received the test email
 	expect($fakeMailer->sendCallCount)->toBeGreaterThanOrEqual(1)
@@ -231,4 +239,42 @@ test('WireMailPHPMailerConfig test email hook executes on valid post request', f
 		->and($fakeMailer->Subject)->toBe('ProcessWire: WireMailPHPMailer Test')
 		->and($fakeMailer->Body)->toContain('Test successful!')
 		->and($fakeMailer->AltBody)->toContain('Test successful!');
+});
+
+test('WireMailPHPMailerConfig preserves blank secrets, clears checked _clear_secrets, and strips _clear_secrets from saved config', function (): void {
+	$wire = \ProcessWire\wire();
+	$modules = $wire->modules;
+	$input = $wire->input;
+	$originalCfg = $modules->getConfig('WireMailPHPMailer');
+
+	try {
+		// Seed stored secrets
+		$modules->saveConfig('WireMailPHPMailer', array_merge($originalCfg, [
+			'Password' => 'kept-secret-pass',
+			'dsn' => 'smtps://u:cleared-secret@smtp.example.com:465',
+		]));
+
+		// Simulate admin config POST request with _clear_secrets = ['dsn']
+		$_SERVER['REQUEST_METHOD'] = 'POST';
+		$input->post->set('_clear_secrets', ['dsn']);
+
+		$config = new WireMailPHPMailerConfig();
+		$config->getInputfields();
+
+		// Save with blank Password (must be preserved) and dsn checked in _clear_secrets (must be cleared)
+		$modules->saveConfig('WireMailPHPMailer', array_merge($originalCfg, [
+			'Password' => '',
+			'dsn' => '',
+			'_clear_secrets' => ['dsn'],
+		]));
+
+		$saved = $modules->getConfig('WireMailPHPMailer');
+		expect($saved['Password'] ?? '')->toBe('kept-secret-pass')
+			->and($saved['dsn'] ?? '')->toBe('')
+			->and(array_key_exists('_clear_secrets', $saved))->toBeFalse();
+	} finally {
+		$_SERVER['REQUEST_METHOD'] = 'GET';
+		$input->post->removeAll();
+		$modules->saveConfig('WireMailPHPMailer', $originalCfg);
+	}
 });
