@@ -21,6 +21,11 @@
     "hari/pw-module": "~1.0",
     "phpmailer/phpmailer": "^7.2"
   },
+  "autoload": {
+    "psr-4": {
+      "Totoglu\\WireMailPHPMailer\\": "src/"
+    }
+  },
   "suggest": {
     "league/oauth2-google": "Required for Google XOAUTH2 authentication.",
     "hayageek/oauth2-yahoo": "Required for Yahoo XOAUTH2 authentication.",
