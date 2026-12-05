@@ -1,0 +1,165 @@
+default,en,description,file,hash
+"OAuth provider library for '%s' not found. Please install it via Composer. XOAUTH2 may fail.","OAuth provider library for '%s' not found. Please install it via Composer. XOAUTH2 may fail.",,site/modules/WireMailPHPMailer/WireMailPHPMailer.module.php,52126c4b6576004953d3fe96dc3da9c4
+"Outbound email sending is disabled in demo mode.","Outbound email sending is disabled in demo mode.",,site/modules/WireMailPHPMailer/WireMailPHPMailer.module.php,09f07f878864c85793472743d45899b0
+"Message has been sent.","Message has been sent.",,site/modules/WireMailPHPMailer/WireMailPHPMailer.module.php,c468dcd1c03c726f78b43b370d266436
+"Message could not be sent. Mailer Error:","Message could not be sent. Mailer Error:",,site/modules/WireMailPHPMailer/WireMailPHPMailer.module.php,719f9af8935bcd9d0ee3be36a17b1b9e
+"Saved secret (leave blank to keep current value)","Saved secret (leave blank to keep current value)",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,9796413b74f05ad1b06202c63ba9845a
+"Test email sending is disabled in demo mode.","Test email sending is disabled in demo mode.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,aa3f6402811694211c7fd7508bed2fa1
+"Test successful!","Test successful!",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,6b35316c22255d4dd5f723f4d169f569
+"If you are reading this, WireMailPHPMailer is configured correctly.","If you are reading this, WireMailPHPMailer is configured correctly.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,25a96ecef381d1c68081213c044342ba
+"ProcessWire: WireMailPHPMailer Test","ProcessWire: WireMailPHPMailer Test",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,eea9e75e1a7aa4750c08e61eb455a7f6
+"Test email successfully sent to %s","Test email successfully sent to %s",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,b94acea36a63d8207ac9c866fa04e02c
+"Failed to send test email to %s. Check the WireMailPHPMailer error logs.","Failed to send test email to %s. Check the WireMailPHPMailer error logs.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,a1a9117184307f9f53719ec4ce16f662
+"Test email exception: %s","Test email exception: %s",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,befa41619dad88bcf81e8e95586a1b5c
+"OAuth state mismatch. Please try authorizing again.","OAuth state mismatch. Please try authorizing again.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,eaa6358626c408f596e052db2a9a686f
+"Failed to fetch Refresh Token. The provider did not return one. You might need to re-consent the app.","Failed to fetch Refresh Token. The provider did not return one. You might need to re-consent the app.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,95e7e82977f10484b40704c70155e00f
+"Successfully generated and saved Refresh Token.","Successfully generated and saved Refresh Token.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,ba74505f1d96cb2e9dc42fc0dab40871
+"OAuth Token Error: %s","OAuth Token Error: %s",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,47f8ab9b77596dc2ff23d64fe52ec467
+"Authorize OAuth2 Provider","Authorize OAuth2 Provider",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,7ffe70d201e853dc4b4444d2987c4278
+"Please enter your Client ID & Secret, save the settings, and then a button will appear here to authorize the app and generate a refresh token.","Please enter your Client ID & Secret, save the settings, and then a button will appear here to authorize the app and generate a refresh token.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,8fcf30234ab5a0ed31d47878bde424dc
+"OAuth library for %s is not installed! Please run `composer require %s` in your project root.","OAuth library for %s is not installed! Please run `composer require %s` in your project root.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,77f2dbcbee50b20633811a93ca53adcb
+"Authorize via %s & Fetch Refresh Token","Authorize via %s & Fetch Refresh Token",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,ad25be7163e48f24df8ad9ad2d341436
+"Clicking this button will take you to the OAuth provider. You will be redirected back here afterwards. Make sure you have added:","Clicking this button will take you to the OAuth provider. You will be redirected back here afterwards. Make sure you have added:",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,f2db79340a73040edb0a2b4aedc0f60f
+"as an authorized Redirect URI / Reply URL in your app console.","as an authorized Redirect URI / Reply URL in your app console.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,aea692909fc56f00b91d0df83e1f23a6
+General,General,,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,0db377921f4ce762c62526131097968f
+Priority,Priority,,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,502996d9790340c5fd7b86a5b93b1c9f
+"When null, the header is not set at all.","When null, the header is not set at all.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,73866f41bf1302cbfc0f387d6df19a1c
+Default,Default,,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,7a1920d61156abc05a60135aefe8bc67
+High,High,,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,655d20c1ca69519ca647684edbb2db35
+Normal,Normal,,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,960b44c579bc2f6818d2daaf9e4c16f0
+Low,Low,,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,28d0edd045e05cf5af64e35ae0c4c6ef
+"Character set","Character set",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,ff4a6903773c9d12a0e589e94a1cdca8
+"The character set of the message.","The character set of the message.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,ff93bac298c1bc87d8342b6b2f57e652
+Content-type,Content-type,,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,f64aadb713838867dd5f6cb3d02558a0
+"The default MIME Content-type of the message.","The default MIME Content-type of the message.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,dd83f5a0479f1325e8aafb92b65aa0dc
+Encoding,Encoding,,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,169a6f6b44766410bffebf76ff3dcf17
+"The message encoding.","The message encoding.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,21f93d0c4e31ba49c259e29cb046dcd3
+WordWrap,WordWrap,,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,29c23ea4e21047dcdd361754325c07e9
+"Word-wrap the message body to this number of chars.","Word-wrap the message body to this number of chars.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,7a874789990791238eb5ce287f72d9ce
+"Set to 0 to not wrap. A useful value here is 78, for [RFC2822](https://www.ietf.org/rfc/rfc2822.txt) section 2.1.1 compliance.","Set to 0 to not wrap. A useful value here is 78, for [RFC2822](https://www.ietf.org/rfc/rfc2822.txt) section 2.1.1 compliance.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,35c9905e8869443102d583d9aaff0269
+"Allow Empty","Allow Empty",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,e1a699a957da8fc077c1c5052ca48e63
+"Whether to allow sending messages with an empty body.","Whether to allow sending messages with an empty body.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,6cd02eeb1f93a9bdd8effea4bb6111d6
+Routing,Routing,,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,786c4135070aa1910d2f4ac8b2253235
+Sender,Sender,,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,8aace3ec18d83874d22850b7eee93c7d
+"The envelope sender of the message. This will usually be turned into a Return-Path header by the receiver, and is the address that bounces will be sent to.","The envelope sender of the message. This will usually be turned into a Return-Path header by the receiver, and is the address that bounces will be sent to.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,8f661205ad0606d3a8e7890829f28c49
+"If not empty, will be passed via `-f` to sendmail or as the `MAIL FROM` value over SMTP.","If not empty, will be passed via `-f` to sendmail or as the `MAIL FROM` value over SMTP.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,59de8da91f4de24991e80e53b5d25e65
+"From Name","From Name",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,4a4a8fe0c6dfb6bd2a41755d15eb6f0b
+"The From name of the message.","The From name of the message.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,0f5af07550423a864d9b82f7c0789706
+"Site administrator","Site administrator",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,a5956d5721692d3def63449ace76e6be
+From,From,,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,5da618e8e4b89c66fe86e32cdafde142
+"The From email address for the message.","The From email address for the message.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,52dc739bcdb4f897a966bf813187f9da
+Subject,Subject,,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,c7892ebbb139886662c6f2fc8c450710
+"The Subject of the message.","The Subject of the message.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,5c5d95ba3ac561ea81f9f9f86f8de40a
+"An email subject","An email subject",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,aa0259eaa68fffc8e0faae8b1f719f69
+Transport,Transport,,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,f5f0c488ed56cf789d19a13ffba8abe3
+Mailer,Mailer,,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,ab7cdc2b180fc58564cd06e2e1507977
+"Which method to use to send mail.","Which method to use to send mail.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,a735ed50c8f84ff44f27738e79728f2b
+"Sendmail Settings","Sendmail Settings",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,759e60db384e0b0b70bd04ba2bad3d7c
+"Sendmail Path","Sendmail Path",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,293b24955d5116b2a34c32caef8e1ca6
+"The path to the sendmail program.","The path to the sendmail program.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,251d9293cbb4256e2711d9b51cdaf8a9
+"Use Sendmail Options","Use Sendmail Options",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,f857b95bf57f672c98ed618f63628486
+"Whether `mail()` uses a fully `sendmail-compatible` MTA.","Whether `mail()` uses a fully `sendmail-compatible` MTA.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,9256bf1477856b042adfd44da03d1b2d
+"One which supports sendmail's `-oi -f` options.","One which supports sendmail's `-oi -f` options.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,0608014b4b6544daefd9107a0f444ebc
+"SMTP Settings","SMTP Settings",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,935271ed202de92fe9d2af2c1c54e0de
+DSN,DSN,,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,8455e1ec6ab49dce443b0a858cdeb554
+"A Data Source Name (DSN) string for SMTP setup.","A Data Source Name (DSN) string for SMTP setup.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,e3d8d8ada02cbc960d05f94e145974f0
+"Overrides Host, Port, SMTPSecure, Username, Password. e.g. smtps://user:password@smtp.example.com:465","Overrides Host, Port, SMTPSecure, Username, Password. e.g. smtps://user:password@smtp.example.com:465",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,cbe865bb7be520956d8dd6a90f9c7c17
+Host,Host,,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,c2ca16d048ec66e04bca283eab048ec2
+"SMTP hosts.","SMTP hosts.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,722866e67497098b671362c35b65953f
+"Either a single hostname or multiple semicolon-delimited hostnames. e.g. ""smtp1.example.com;smtp2.example.com"".","Either a single hostname or multiple semicolon-delimited hostnames. e.g. ""smtp1.example.com;smtp2.example.com"".",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,beee88f8af33a1516e4bef828d2610e4
+Helo,Helo,,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,825bd435c12978e8492330c2a0d823db
+"The SMTP HELO of the message.","The SMTP HELO of the message.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,dacd9aba4c17d14b597ed7b9a5794d42
+"Default is `$Hostname`.","Default is `$Hostname`.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,b61bdbdb2883c0f7c968a96555efa540
+"SMTP Secure","SMTP Secure",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,50f9a09b285e4230c5d3bb2861f092b2
+"What kind of encryption to use on the SMTP connection.","What kind of encryption to use on the SMTP connection.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,45d61b27c1458828e8f42c34484b4c5e
+SSL,SSL,,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,ea52c36203c5f99c3ce2442d531b1a22
+TLS,TLS,,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,099d7d04319e5191b7473e016c55e320
+Port,Port,,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,60aaf44d4b562252c04db7f98497e9aa
+"The default SMTP server port.","The default SMTP server port.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,04077df3fc02a2629c312c5a170b5c2f
+"SMTP Auto TLS","SMTP Auto TLS",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,becd190270bb557d6a0178afd9687509
+"Whether to enable SMTP Auto TLS.","Whether to enable SMTP Auto TLS.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,850f096b4391a46b6b9189c136039715
+"SMTP Auth","SMTP Auth",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,19f9c366977cc1ee988e84424dbbe912
+"Whether to use SMTP authentication.","Whether to use SMTP authentication.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,fcf11b38534d0039d8b29a2ca897a200
+"Uses the Username and Password properties.","Uses the Username and Password properties.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,e01fdb29f12003748e2c63acaf1fcfe1
+Username,Username,,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,f6039d44b29456b20f8f373155ae4973
+"SMTP username.","SMTP username.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,e44395d2106cae56d4fb45b1318a3a22
+Password,Password,,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,dc647eb65e6711e155375218212b3964
+"SMTP password.","SMTP password.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,37c334c4a863730eaf578c034a6bb68c
+"Auth Type","Auth Type",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,0c15c885a2f36acea55c932a2207ebcb
+"SMTP auth type.","SMTP auth type.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,c41ddf81d705fb37d0282c3740265dd3
+"Options are CRAM-MD5, LOGIN, PLAIN, XOAUTH2, attempted in that order if not specified.","Options are CRAM-MD5, LOGIN, PLAIN, XOAUTH2, attempted in that order if not specified.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,5eecd9311e6164802aac4fca35915a48
+"OAuth2 Settings","OAuth2 Settings",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,383d3974695122849683ba36dc4284ab
+"OAuth Provider","OAuth Provider",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,684a1e1ebe3bdf51cb25ad8c482abae6
+"Select the OAuth2 provider. Make sure the corresponding provider library is installed via Composer.","Select the OAuth2 provider. Make sure the corresponding provider library is installed via Composer.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,2915d2b5380cd784295c8fb4bf2a59cd
+"OAuth Email","OAuth Email",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,a9389fa726d9d10b9a4ea6f7c8849eb0
+"The email address of the account you are authorizing.","The email address of the account you are authorizing.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,6c6725a7e1a746cc4f224dca7a033f01
+"Client ID","Client ID",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,76525f0f34b48475e5ca33f71d296f3b
+"The Client ID from your OAuth provider.","The Client ID from your OAuth provider.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,2b5e3b54f0cd0de55414ffd4f0db95e0
+"Client Secret","Client Secret",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,734082edf44417dd19cc65943aa65c36
+"The Client Secret from your OAuth provider. Not required for Azure if using delegated permissions for public clients, but typically needed.","The Client Secret from your OAuth provider. Not required for Azure if using delegated permissions for public clients, but typically needed.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,f122bc20f6a8c0b1695fc407516020f9
+"Tenant ID (Azure Only)","Tenant ID (Azure Only)",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,1df32071c44d9796a87bb03717b83ba1
+"The Tenant ID from Microsoft Azure.","The Tenant ID from Microsoft Azure.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,0f70edbb02a6f39592cb9c144e1d8b28
+"Refresh Token","Refresh Token",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,ad35fbaef240a8ec1f43e8a0d5e15099
+"The Refresh Token. Once obtained, it is saved here automatically.","The Refresh Token. Once obtained, it is saved here automatically.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,3b524236c4157bfd8a5b9d376d719e5e
+"SMTP Keep Alive","SMTP Keep Alive",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,789501b75b89fbe018983ba9cb7bebb8
+"Whether to keep SMTP connection open after each message.","Whether to keep SMTP connection open after each message.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,b16718b2bafa8d9a66074482c629d7e8
+"If this is set to true then to close the connection requires an explicit call to `smtpClose()`.","If this is set to true then to close the connection requires an explicit call to `smtpClose()`.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,ff2021b65053f7101d2402c4ad9cea5b
+"Generate VERP addresses","Generate VERP addresses",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,07bf2e8605c15ad2418c9d0e2d85db29
+"Whether to generate VERP addresses on send.","Whether to generate VERP addresses on send.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,2df09299e8b520b719360e2b1cde6109
+"Only applicable when sending via SMTP. [see](https://en.wikipedia.org/wiki/Variable_envelope_return_path), [see](http://www.postfix.org/VERP_README.html)","Only applicable when sending via SMTP. [see](https://en.wikipedia.org/wiki/Variable_envelope_return_path), [see](http://www.postfix.org/VERP_README.html)",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,e4bb55e4df3221e6d0df564a1e08f9c1
+DKIM,DKIM,,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,b6be2a7925a6ac25886ce1acd3b34bc2
+"DKIM domain","DKIM domain",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,fedcd10e34629cb88bd99a274dc7a023
+"DKIM signing domain name.","DKIM signing domain name.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,34166f3decdbd9f177a0b8461837425a
+"example: `example.com`","example: `example.com`",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,e0a35383adc1c05513bdf96c8dd9374f
+"DKIM identity","DKIM identity",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,5f550f5c21f2552dd59280a28030e0b1
+"Usually the email address used as the source of the email.","Usually the email address used as the source of the email.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,81f4c42ad4450c09536432080ec0956b
+"DKIM selector","DKIM selector",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,cdb917a328e9b161bc66106a7df06cf6
+"DKIM passphrase","DKIM passphrase",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,10b442c77b0e878cb28438d057a96dc9
+"Used if your key is encrypted.","Used if your key is encrypted.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,cdc2ca2428f46300cd27aa0487b8d5cc
+"DKIM private","DKIM private",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,06530f7818ba12bed5f80b599d1159be
+"DKIM private key file path.","DKIM private key file path.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,aabf7042ae78247e7bdd453686058d57
+"DKIM private string","DKIM private string",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,e7bf32cf0b0540bedb01594b93be59db
+"If set, takes precedence over `$DKIM_private`.","If set, takes precedence over `$DKIM_private`.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,3830ab32306026afdf0f13fafa88602e
+"DKIM copyHeaderFields","DKIM copyHeaderFields",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,f755366e066ef302a3f89fa8b869a0e9
+"Whether to include the 'z' tag in the DKIM signature.","Whether to include the 'z' tag in the DKIM signature.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,292d8fee4c061bd0cb8641249afbb911
+"Only use this for debugging as it adds size to the signature and could be abused. See PHPMailer source for details.","Only use this for debugging as it adds size to the signature and could be abused. See PHPMailer source for details.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,44368726e3ca0b098b71dd28d0a632a2
+"Advanced & Debug","Advanced & Debug",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,39e56c68da781e0279ec5490b2b2798d
+Hostname,Hostname,,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,c8f4b8c435b3d99a66e1b91bec60737c
+"The hostname to use in the `Message-ID` header and as default `HELO` string.","The hostname to use in the `Message-ID` header and as default `HELO` string.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,5441823d724bb3f43b8114798a1134ca
+"If empty, PHPMailer attempts to find one automatically.","If empty, PHPMailer attempts to find one automatically.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,00116c69e7fcb8b0c23e998c3a73c19b
+XMailer,XMailer,,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,c74f0e6340a3b6b6022dbd73b952e9a4
+"What to put in the X-Mailer header.","What to put in the X-Mailer header.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,8ba9ed8bb8ed3b0f139511310cc42915
+"Options: An empty string for PHPMailer default, whitespace for none, or a string to use.","Options: An empty string for PHPMailer default, whitespace for none, or a string to use.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,1a2c0e358b13f1a91c39fc0253157d64
+"Use SMTP UTF8","Use SMTP UTF8",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,60dc2c1646da7525c6963175684da941
+"Enable SMTP UTF8 support (SMTPUTF8 extension).","Enable SMTP UTF8 support (SMTPUTF8 extension).",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,35512867a2462b656a47676b2769a66e
+Timeout,Timeout,,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,c85a251cc457840f1e032f1b733e9398
+"The SMTP server timeout in seconds.","The SMTP server timeout in seconds.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,6547b502e7217604ca47899c94c61b63
+"Default of 5 minutes (300sec) is from RFC2821 section 4.5.3.2.","Default of 5 minutes (300sec) is from RFC2821 section 4.5.3.2.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,f084e0f3c32c57b99b8f6d83ab2fadc2
+"SMTP Debug","SMTP Debug",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,115a592603b9a1a24ffdc7f9a5d2faa2
+"SMTP class debug output mode.","SMTP class debug output mode.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,3dc348028e99ae3df74723bd4c462b90
+"Debug output level.","Debug output level.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,73c82b708ff3b08d067307f2f67e1e04
+"No output","No output",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,d9c9ebaf6c67cbb0cf2a051b12fcaa16
+Commands,Commands,,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,c441ee50c88f6e5e3a7c69fc69dad8b8
+"Data and commands","Data and commands",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,cd4bace2299eb7e60c9965d5599d275d
+"As 2 plus connection status","As 2 plus connection status",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,99a95d00dfee1be89274bf68083caf25
+"Low-level data output.","Low-level data output.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,073dd1157750b255bd2fa7f29dc0abec
+"Debug output","Debug output",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,72d498adfa5d28df15eb7099ab138ed5
+"How to handle debug output.","How to handle debug output.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,ee1835569365bedf039cad83d0ace418
+"Output plain-text as-is, appropriate for CLI","Output plain-text as-is, appropriate for CLI",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,19f6d1d409284f1cc0ff497e7c4d2f64
+"Output escaped, line breaks converted to `<br>`, appropriate for browser output","Output escaped, line breaks converted to `<br>`, appropriate for browser output",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,24de18b3f9aa8f89c52ec0e194f9ffaa
+"Output to error log as configured in php.ini","Output to error log as configured in php.ini",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,a4497840c86ef0b1348de48635ced585
+"Clear Stored Secrets","Clear Stored Secrets",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,992995a9703bf57c34d2a4907f68a908
+"Check any stored credential below to permanently clear it on save.","Check any stored credential below to permanently clear it on save.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,4b54a1ca2970448fc417989cff015c7c
+"Clear SMTP DSN","Clear SMTP DSN",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,e6388b87c932f36f3e649e334fbc8b26
+"Clear SMTP Password","Clear SMTP Password",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,78843893ab98a9e6948729c5e1b4fd59
+"Clear OAuth Client Secret","Clear OAuth Client Secret",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,b8aac8f16821a205ed889f210952aebd
+"Clear OAuth Refresh Token","Clear OAuth Refresh Token",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,ceb80f5a129ac1dadae06209207729f0
+"Clear DKIM Passphrase","Clear DKIM Passphrase",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,8feab3ee504a91999a1f997d4b4c509b
+"Clear DKIM Private Key String","Clear DKIM Private Key String",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,18187b540f8972bab3f666938599b667
+Test,Test,,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,0cbc6611f5540bd0809a388dc95a615b
+"Send a test email to","Send a test email to",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,5f23f9739fa16efc7ddd06bb03096998
+"Enter an email address and save the module configuration to send a test email. The address will not be saved.","Enter an email address and save the module configuration to send a test email. The address will not be saved.",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,e4df5c4de14bf85975c65f8ad2dfb4f4
+Google,Google,,site/modules/WireMailPHPMailer/src/OAuthProvider.php,8b36e9207c24c76e6719268e49201d94
+Yahoo,Yahoo,,site/modules/WireMailPHPMailer/src/OAuthProvider.php,1334b6ec0ff0dc970481738a2374448c
+Microsoft,Microsoft,,site/modules/WireMailPHPMailer/src/OAuthProvider.php,140864078aeca1c7c35b4beb33c53c34
+"Microsoft Azure (Greew)","Microsoft Azure (Greew)",,site/modules/WireMailPHPMailer/src/OAuthProvider.php,ccda6db9d63d8a96b95f261316b78873
