@@ -19,7 +19,7 @@
   "require": {
     "php": ">=8.4",
     "hari/pw-module": "~1.0",
-    "phpmailer/phpmailer": "^7.2"
+    "phpmailer/phpmailer": "^7.5"
   },
   "autoload": {
     "psr-4": {
