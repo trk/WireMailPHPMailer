@@ -12,7 +12,7 @@ description: "Use when modifying or extending ProcessWire\\WireMailPHPMailer (To
 ## Internal Module Architecture (`site/modules/WireMailPHPMailer/`)
 
 1. **Standalone Layering Boundary (`tests/Unit/LayeringTest.php`):**
-   - Depends only on ProcessWire core (`>= 3.0.210`), PHP `>= 8.4`, and bundled `phpmailer/phpmailer: ^7.2`.
+   - Depends only on ProcessWire core (`>= 3.0.210`), PHP `>= 8.4`, and bundled `phpmailer/phpmailer: ^7.5`.
    - Zero references to sibling or upper-layer `site/modules/*` modules.
    - Single-point `WireClassLoader::addNamespace('Totoglu\\WireMailPHPMailer', __DIR__ . '/src/')` in `__construct()` (no `require_once` cross-file shims between `WireMailPHPMailerConfig.php` and `WireMailPHPMailer.module.php`).
 
