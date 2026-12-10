@@ -1,6 +1,5 @@
 en,es,description,file,hash
 "OAuth provider library for '%s' not found. Please install it via Composer. XOAUTH2 may fail.","No se encontró la biblioteca del proveedor OAuth para '%s'. Instálela mediante Composer. XOAUTH2 puede fallar.",,site/modules/WireMailPHPMailer/WireMailPHPMailer.module.php,52126c4b6576004953d3fe96dc3da9c4
-"Outbound email sending is disabled in demo mode.","El envío de correos salientes está deshabilitado en modo de demostración.",,site/modules/WireMailPHPMailer/WireMailPHPMailer.module.php,09f07f878864c85793472743d45899b0
 "Message has been sent.","El mensaje ha sido enviado.",,site/modules/WireMailPHPMailer/WireMailPHPMailer.module.php,c468dcd1c03c726f78b43b370d266436
 "Message could not be sent. Mailer Error:","No se pudo enviar el mensaje. Error de correo:",,site/modules/WireMailPHPMailer/WireMailPHPMailer.module.php,719f9af8935bcd9d0ee3be36a17b1b9e
 "Saved secret (leave blank to keep current value)","Secreto guardado (dejar en blanco para conservar el valor actual)",,site/modules/WireMailPHPMailer/WireMailPHPMailerConfig.php,9796413b74f05ad1b06202c63ba9845a
