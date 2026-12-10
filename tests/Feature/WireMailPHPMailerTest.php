@@ -615,5 +615,21 @@ test('WireMailPHPMailer enforces S1-S7 security hardening (debug allowlist, DSN 
 	expect($sent8)->toBe(1)
 		->and($fake8->CharSet)->not->toContain("\r")
 		->and($fake8->CharSet)->not->toContain("\n");
+
+	// S6: CRLF is stripped from custom attachment filenames
+	$tmpAttach = tempnam(sys_get_temp_dir(), 'wm_sec_');
+	file_put_contents($tmpAttach, 'Attachment body');
+	try {
+		$mail9 = makeTestMail($fake9);
+		$mail9->to('user@example.com')
+			->attachment($tmpAttach, "invoice.pdf\r\nX-Injected: evil")
+			->send();
+		$att = $fake9->getAttachments();
+		expect($att)->toHaveCount(1)
+			->and($att[0][2])->not->toContain("\r")
+			->and($att[0][2])->not->toContain("\n");
+	} finally {
+		@unlink($tmpAttach);
+	}
 });
 

@@ -266,12 +266,14 @@ test('WireMailPHPMailerConfig preserves blank secrets, clears checked _clear_sec
 			'Password' => '',
 			'dsn' => '',
 			'_clear_secrets' => ['dsn'],
+			'_test_email' => 'temp@example.org',
 		]));
 
 		$saved = $modules->getConfig('WireMailPHPMailer');
 		expect($saved['Password'] ?? '')->toBe('kept-secret-pass')
 			->and($saved['dsn'] ?? '')->toBe('')
-			->and(array_key_exists('_clear_secrets', $saved))->toBeFalse();
+			->and(array_key_exists('_clear_secrets', $saved))->toBeFalse()
+			->and(array_key_exists('_test_email', $saved))->toBeFalse();
 	} finally {
 		$_SERVER['REQUEST_METHOD'] = 'GET';
 		$input->post->removeAll();
