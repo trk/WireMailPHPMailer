@@ -10,7 +10,7 @@ Resolve via `$mail = $this->wire()->mail->new();` or `$mail = $this->wire()->mod
 
 | Method | Signature | Return | Description |
 |---|---|---|---|
-| `WireMailPHPMailer.info.php` | `WireMailPHPMailer.info.php` | `array<string, mixed>` | Static metadata (`version: 155`, `singular: false`, `autoload: false`, `requires: ProcessWire>=3.0.210, PHP>=8.4.0`). |
+| `WireMailPHPMailer.info.php` | `WireMailPHPMailer.info.php` | `array<string, mixed>` | Static metadata (`version: 156`, `singular: false`, `autoload: false`, `requires: ProcessWire>=3.0.210, PHP>=8.4.0`). |
 | `init` | `$mail->init()` | `void` | Initializes default mail properties and module state. |
 | `to` | `$mail->to(string\|array\|null $email = null, ?string $name = null)` | `static` | Set recipient(s); passing `null` also clears CC and BCC recipients. |
 | `cc` | `$mail->cc(string\|array\|null $email = null, ?string $name = null)` | `static` | Set or clear CC recipient(s). |

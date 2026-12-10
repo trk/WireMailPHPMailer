@@ -6,7 +6,7 @@ namespace ProcessWire;
 
 return [
 	'title' => 'WireMailPHPMailer',
-	'version' => 155,
+	'version' => 156,
 	'summary' => 'This module extends WireMail base class, integrating the PHPMailer mailing library into ProcessWire.',
 	'href' => 'https://github.com/trk/WireMailPHPMailer',
 	'author' => 'İskender TOTOĞLU | @ukyo(community), @trk (Github), https://www.altivebir.com',
