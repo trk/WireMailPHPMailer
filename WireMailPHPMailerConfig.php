@@ -656,7 +656,7 @@ class WireMailPHPMailerConfig extends ModuleConfig
 
 			$rawClear = $event->wire()->input->post('_clear_secrets');
 			$clearList = is_array($rawClear) ? array_map(static fn(mixed $v): string => (string) $v, $rawClear) : [];
-			unset($incoming['_clear_secrets']);
+			unset($incoming['_clear_secrets'], $incoming['_test_email']);
 
 			$existing = $event->wire()->modules->getConfig('WireMailPHPMailer');
 			if (!is_array($existing)) {
@@ -842,7 +842,7 @@ class WireMailPHPMailerConfig extends ModuleConfig
 				$sanitizer->entities(strtoupper($oauthConfig['providerName'])),
 				$sanitizer->entities($packageToInstall)
 			) . '</p>';
-		} elseif (is_callable([$providerObj, 'getAuthorizationUrl']) && !$input->requestMethod('POST')) {
+		} elseif (is_callable([$providerObj, 'getAuthorizationUrl']) && !$input->requestMethod('POST') && empty($this->wire()->config->demo)) {
 			$options = $providerEnum->authorizationOptions();
 			$authUrl = (string) call_user_func([$providerObj, 'getAuthorizationUrl'], $options);
 			if (is_callable([$providerObj, 'getState'])) {

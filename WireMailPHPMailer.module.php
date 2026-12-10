@@ -9,7 +9,9 @@ use PHPMailer\PHPMailer\OAuth;
 use PHPMailer\PHPMailer\PHPMailer;
 use Totoglu\WireMailPHPMailer\OAuthProvider;
 
-require_once __DIR__ . '/vendor/autoload.php';
+if (is_file(__DIR__ . '/vendor/autoload.php')) {
+	require_once __DIR__ . '/vendor/autoload.php';
+}
 
 /**
  * Class WireMailPHPMailer
@@ -333,7 +335,7 @@ class WireMailPHPMailer extends WireMail implements Module, ConfigurableModule
 			return is_numeric($value) ? (int) $value : null;
 		}
 
-		return (string) $value;
+		return is_scalar($value) ? (string) $value : '';
 	}
 
 	/**
@@ -564,7 +566,7 @@ class WireMailPHPMailer extends WireMail implements Module, ConfigurableModule
 					'tenantId' => $tenantId,
 				]);
 
-				if ($providerObj !== null && class_exists(OAuth::class)) {
+				if ($providerObj !== null) {
 					$instance->setOAuth(
 						new OAuth([
 							'provider' => $providerObj,
@@ -574,7 +576,7 @@ class WireMailPHPMailer extends WireMail implements Module, ConfigurableModule
 							'userName' => $email,
 						])
 					);
-				} elseif ($providerObj === null && $providerName !== '') {
+				} elseif ($providerName !== '') {
 					$this->wire()->log->save(
 						'WireMailPHPMailer',
 						sprintf(
@@ -784,7 +786,7 @@ class WireMailPHPMailer extends WireMail implements Module, ConfigurableModule
 		foreach ($wireAttachments as $filename => $file) {
 			$filePath = (string) $file;
 			if ($filePath !== '' && $this->isSafeLocalFilePath($filePath, true)) {
-				$attachmentName = is_string($filename) ? $filename : '';
+				$attachmentName = is_string($filename) ? $this->sanitizeHeaderValue($filename) : '';
 				$instance->addAttachment($filePath, $attachmentName);
 			}
 		}
@@ -813,7 +815,7 @@ class WireMailPHPMailer extends WireMail implements Module, ConfigurableModule
 		}
 
 		if (is_string($value) && $this->isSafeLocalFilePath($value, true)) {
-			parent::attachment($value, (string) $filename);
+			parent::attachment($value, $this->sanitizeHeaderValue((string) $filename));
 		}
 
 		return $this;
@@ -914,8 +916,7 @@ class WireMailPHPMailer extends WireMail implements Module, ConfigurableModule
 		$instance = null;
 
 		try {
-			if ($this->wire()->config->demo) {
-				$log->save('WireMailPHPMailer', $this->_('Outbound email sending is disabled in demo mode.'));
+			if ((bool) $this->wire()->config->demo) {
 				return 0;
 			}
 
