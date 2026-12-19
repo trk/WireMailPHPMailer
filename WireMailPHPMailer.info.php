@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace ProcessWire;
 
-return [
+$info = [
 	'title' => 'WireMailPHPMailer',
 	'version' => 156,
 	'summary' => 'This module extends WireMail base class, integrating the PHPMailer mailing library into ProcessWire.',
